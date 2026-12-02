@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafío de estacionalidad – Presentaciones</title>
+<style>
+:root{
+  --bg:#0f2a47; --fg:#ffffff; --pill:rgba(0,0,0,.35);
+  --ink:#14202e; --muted:#64748b; --line:#e2e8f0; --panel:#ffffff; --page:#f1f5f9;
+  --accent:#2563eb; --ok:#16a34a; --warn:#f59e0b; --err:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--page)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+
+/* ---------- Botones comunes ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1d4ed8}
+.btn.danger{color:var(--err);border-color:#fecaca}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.icon{border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px 8px;border-radius:8px}
+.icon:hover{background:#fee2e2}
+
+/* ---------- Vista de configuración ---------- */
+#view-setup{min-height:100%}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:#0f172a;color:#fff}
+.topbar h1{font-size:19px;letter-spacing:.2px}
+.topbar .sub{font-size:13px;opacity:.7}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 20px 80px;display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{font-size:18px;margin-bottom:4px}
+.card .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+div.f,label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+.f > span.l{color:#334155}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;outline-offset:0;border-color:var(--accent)}
+textarea{min-height:240px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.f .row{flex-wrap:nowrap;align-items:flex-start;font-weight:400;font-size:15px}
+.colorrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.colorrow input[type=color]{width:46px;height:40px;padding:0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer}
+.colorrow input[type=text]{width:110px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;padding:0}
+.logorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logoprev{height:52px;max-width:160px;object-fit:contain;border:1px dashed #cbd5e1;border-radius:8px;padding:4px;background:#f8fafc}
+.preview{margin-top:16px;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preview .pn{display:flex;align-items:center;gap:12px;font-weight:700}
+.preview img{max-height:40px;max-width:120px;object-fit:contain}
+.preview .pt{font-weight:800;font-size:26px;padding:4px 14px;border-radius:10px;font-variant-numeric:tabular-nums}
+
+.grow{display:grid;grid-template-columns:78px 1fr auto auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.grow:first-of-type{border-top:0}
+.grow .gi{font-size:13px;color:var(--muted);min-width:120px}
+.grow .gi.ok{color:var(--ok)}
+.grow .gi.err{color:var(--err)}
+@media(max-width:720px){.grow{grid-template-columns:70px 1fr auto}.grow .gi{grid-column:1/-1}}
+.empty{color:var(--muted);padding:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mtop{margin-top:14px}
+.note{font-size:13px;color:var(--muted)}
+.testbox{margin-top:10px;padding:10px 12px;border:1px dashed #cbd5e1;border-radius:10px;font-size:14px;min-height:44px;background:#f8fafc}
+.meter{display:inline-block;width:100px;height:10px;border-radius:6px;background:rgba(127,127,127,.35);overflow:hidden;vertical-align:middle}
+.meter i{display:block;height:100%;width:0;background:#22c55e;transition:width .08s}
+.reslist .it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.reslist .it:first-child{border-top:0}
+.reslist .it small{color:var(--muted)}
+
+/* ---------- Vista de presentación ---------- */
+#view-stage{position:fixed;inset:0;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.st-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:7px 24px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{max-height:76px;max-width:225px;object-fit:contain}
+.brand .name{font-size:clamp(16px,2.1vw,27.5px);font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.gwrap{text-align:center}
+.glabel{font-size:clamp(15px,1.75vw,25px);font-weight:700;text-align:center}
+.gphase{display:inline-block;margin-top:3px;padding:2px 14px;border-radius:999px;background:#f59e0b;color:#1a1200;font-weight:800;letter-spacing:1.2px;font-size:clamp(11px,1.2vw,16px)}
+.timer{justify-self:end;font-variant-numeric:tabular-nums;font-weight:400;font-size:clamp(16px,2.8vw,38px);line-height:1;padding:4px 12px;border-radius:10px;background:var(--pill);color:var(--fg);letter-spacing:1px}
+.timer.warn{background:#f59e0b;color:#1a1200}
+.timer.danger{background:#dc2626;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.progress{height:4px;background:rgba(127,127,127,.28)}
+.progress i{display:block;height:100%;width:100%;background:var(--fg);opacity:.85;transition:width .25s linear}
+.stage{position:relative;min-height:0}
+.slide-wrap{position:absolute;inset:6px 20px 6px;display:flex;align-items:center;justify-content:center}
+.slide-wrap img{display:block;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.4);background:#fff;cursor:pointer}
+.centerbox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+.centerbox .big{font-size:clamp(22px,3vw,38px);font-weight:700;opacity:.9}
+.spinner{width:34px;height:34px;border:4px solid rgba(127,127,127,.4);border-top-color:var(--fg);border-radius:50%;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thanks h1{font-size:clamp(46px,9vw,130px);font-weight:900;line-height:1.05;margin:0}
+.thanks .tg{font-size:clamp(20px,3vw,40px);font-weight:700;opacity:.9}
+.thanks .ts{font-size:clamp(16px,1.8vw,24px);display:flex;align-items:center;gap:12px;justify-content:center;min-height:40px}
+.vlayer{position:absolute;inset:0;background:rgba(0,0,0,.95);display:flex;flex-direction:column;z-index:5}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px;color:#fff;font-weight:700;font-size:14px}
+#vPlayer{flex:1;min-height:0;width:100%;background:#000;outline:none}
+.live{position:absolute;left:20px;right:20px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;padding:8px 14px;border-radius:10px;font-size:15px;max-height:84px;overflow:hidden}
+.st-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 14px;background:rgba(0,0,0,.2)}
+.sbtn{border:0;border-radius:8px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer;background:var(--pill);color:var(--fg)}
+.sbtn:hover{filter:brightness(1.12)}
+.sbtn[disabled]{opacity:.45;cursor:not-allowed}
+.sbtn.main{font-size:14px;padding:6px 16px}
+.sbtn.go{background:#16a34a;color:#fff}
+.sbtn.stop{background:#dc2626;color:#fff}
+.sel{width:auto;min-width:190px;max-width:320px;padding:5px 8px;font-size:13px;border-radius:8px;border:0;background:#fff;color:#14202e;font-weight:600}
+.navs{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.sp{flex:1}
+.rec{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.rec b{width:9px;height:9px;border-radius:50%;background:#ef4444;animation:pulse 1s infinite}
+
+/* ---------- Modal y toasts ---------- */
+#modalBack{position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;color:var(--ink);border-radius:18px;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal header h2{font-size:20px}
+.modal .mbody{padding:18px 24px;overflow:auto}
+.modal footer{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.md h2{font-size:22px;margin:0 0 10px}
+.md h3,.md h4,.md h5{margin:14px 0 6px}
+.md p{margin:8px 0}
+.md ul{margin:6px 0 10px;padding-left:22px}
+.md li{margin:3px 0}
+.md hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.md{font-size:17px}
+details.tr{margin-top:14px;font-size:14px}
+details.tr pre{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:240px;overflow:auto}
+.steps{margin:0 0 12px;padding-left:20px}
+.steps li{margin:4px 0}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:min(560px,92vw)}
+.toast{background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px}
+.toast.warn{background:#92400e}
+.toast.err{background:#991b1b}
+.toast.ok{background:#166534}
+</style>
+</head>
+<body>
+
+<!-- =================== CONFIGURACIÓN =================== -->
+<div id="view-setup">
+  <div class="topbar">
+    <div>
+      <h1 id="evTitle">Desafío de estacionalidad · Presentaciones</h1>
+      <div class="sub">Configurá el entorno, los grupos y la IA evaluadora</div>
+    </div>
+    <button class="btn primary" id="goStage">Ir al modo presentación ▶</button>
+  </div>
+
+  <div class="wrap">
+    <section class="card" id="fileWarn" hidden style="border-color:#f59e0b;background:#fffbeb">
+      <h2>⚠ Abriste la página como archivo: el micrófono va a pedir permiso a cada rato</h2>
+      <p class="hint" style="margin:6px 0 12px">Chrome no recuerda el permiso del micrófono en archivos abiertos desde el disco y lo vuelve a pedir cada vez que se reinicia la transcripción. Cada pedido corta el audio, y por eso la IA recibe frases sueltas. Se soluciona abriendo la página desde una dirección https o localhost.</p>
+      <button class="btn primary" id="fileWarnBtn">Cómo solucionarlo</button>
+    </section>
+    <!-- ENTORNO -->
+    <section class="card">
+      <h2>1 · Entorno de la presentación</h2>
+      <p class="hint">Lo que se ve en pantalla durante las exposiciones.</p>
+      <div class="grid2">
+        <label class="f"><span class="l">Nombre de la empresa</span>
+          <input type="text" id="company" placeholder="Ej.: Clínica del Sur"></label>
+        <label class="f"><span class="l">Duración de cada presentación (minutos)</span>
+          <input type="number" id="minutes" min="0.1" step="any"></label>
+        <label class="f"><span class="l">Minutos para preguntas (0 = sin ronda de preguntas)</span>
+          <input type="number" id="qaMinutes" min="0" step="any"></label>
+        <div class="f"><span class="l">Color de fondo</span>
+          <div class="colorrow">
+            <input type="color" id="bgColor">
+            <input type="text" id="bgHex" maxlength="7" placeholder="#0f2a47">
+            <span id="swatches" class="row"></span>
+          </div>
+        </div>
+        <div class="f"><span class="l">Logo de la empresa</span>
+          <div class="logorow">
+            <img id="logoPrev" class="logoprev" alt="" hidden>
+            <label class="btn small">Subir logo<input type="file" id="logoFile" accept="image/*" hidden></label>
+            <button class="btn small danger" id="logoDel" hidden>Quitar</button>
+          </div>
+        </div>
+      </div>
+      <div class="preview" id="envPrev">
+        <div class="pn"><img id="envLogo" alt="" hidden><span id="envName"></span></div>
+        <div class="pt" id="envTimer">07:00</div>
+      </div>
+    </section>
+
+    <!-- GRUPOS -->
+    <section class="card">
+      <h2>2 · Grupos</h2>
+      <p class="hint">Número, nombre y presentación de cada grupo. Adjuntá un <b>PDF</b> (si la presentación es de PowerPoint, usá Archivo → Exportar → PDF) o una o varias imágenes.</p>
+      <div id="groups"></div>
+      <div class="row mtop">
+        <button class="btn primary" id="addGroup">+ Agregar grupo</button>
+      </div>
+    </section>
+
+    <!-- ROL Y CONTEXTO -->
+    <section class="card">
+      <h2>3 · Rol y contexto del evaluador</h2>
+      <p class="hint">Quién es la IA evaluadora y de qué se trata este evento. Cambialos para usar la página con otras presentaciones.</p>
+      <div class="grid2">
+        <label class="f"><span class="l">Nombre del evento (título de esta página)</span>
+          <input type="text" id="eventTitle" placeholder="Ej.: Desafío de estacionalidad"></label>
+        <label class="f"><span class="l">Plantilla de partida</span>
+          <select id="preset">
+            <option value="estacionalidad">Desafío de estacionalidad (pyme de cirugías)</option>
+            <option value="general">General (completo yo el tema)</option>
+            <option value="propio">Propio (ya edité los textos)</option>
+          </select></label>
+      </div>
+      <label class="f mtop"><span class="l">Rol del evaluador</span>
+        <textarea id="roleText" spellcheck="false" style="min-height:90px"></textarea></label>
+      <label class="f mtop"><span class="l">Contexto del evento (consigna, empresa, quiénes evalúan, cómo se da la devolución)</span>
+        <textarea id="ctxText" spellcheck="false" style="min-height:150px"></textarea></label>
+      <p class="note mtop">Podés usar {{EMPRESA}} y {{MINUTOS}}: la página los completa sola. Los dos textos se aplican igual a todos los grupos. Si elegís la plantilla <b>General</b>, se selecciona también el criterio <b>General</b> (si no está bloqueado); completá el tema donde dice [COMPLETÁ ACÁ].</p>
+    </section>
+
+    <!-- CRITERIO -->
+    <section class="card">
+      <h2>4 · Criterio de evaluación</h2>
+      <p class="hint">Un único criterio para todos los grupos: la IA aplica la misma vara, escala y ponderación en cada devolución.</p>
+      <div class="grid2">
+        <label class="f"><span class="l">Prompt de evaluación</span>
+          <select id="evalProfile">
+            <option value="estandar">Estándar · equilibrado</option>
+            <option value="impacto">Enfocado en viabilidad e impacto</option>
+            <option value="creativo">Enfocado en creatividad e innovación</option>
+            <option value="general">General · cualquier presentación</option>
+            <option value="custom">Personalizado (lo escribo yo)</option>
+          </select></label>
+        <div class="f"><span class="l">Opciones</span>
+          <label class="row"><input type="checkbox" id="fairness"> Reglas de equidad entre grupos (misma escala para todos)</label>
+          <label class="row"><input type="checkbox" id="profileLock"> 🔒 Bloquear el criterio durante el evento</label>
+        </div>
+      </div>
+      <div class="row mtop">
+        <label class="btn" id="evalFileBtn">📄 Cargar criterio desde un archivo (.txt / .md)<input type="file" id="evalFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label>
+        <button class="btn small" id="evalTemplate">⬇ Descargar ejemplo para editar</button>
+        <button class="btn small" id="evalBack" hidden>Volver al estándar</button>
+        <span class="note" id="evalFileName"></span>
+      </div>
+      <p class="note mtop" id="evalDesc"></p>
+      <textarea id="evalText" spellcheck="false" style="min-height:280px"></textarea>
+      <details class="mtop"><summary>Ver las reglas de equidad</summary><pre id="fairText" style="white-space:pre-wrap;font-size:13px"></pre></details>
+    </section>
+
+    <!-- IA -->
+    <section class="card">
+      <h2>5 · Inteligencia artificial evaluadora</h2>
+      <p class="hint">Al llegar a 00:00 se corta el micrófono y la IA recibe lo que se dijo (transcripción) más las diapositivas para dar su devolución.</p>
+      <div class="grid2">
+        <label class="f"><span class="l">¿Cómo se conecta con la IA?</span>
+          <select id="provider">
+            <optgroup label="Totalmente automático (sin copiar ni pegar)">
+              <option value="anthropic">Claude (API de Anthropic)</option>
+              <option value="openai">ChatGPT (API de OpenAI)</option>
+              <option value="gemini">Gemini (API de Google)</option>
+            </optgroup>
+            <optgroup label="Con intervención manual">
+              <option value="live">Modo A · La IA escucha en vivo (chat de voz) + copiar/pegar</option>
+              <option value="gemweb">Gemini en el navegador (sin API, sin costo): la página graba y prepara todo</option>
+              <option value="manual">Manual – copiar y pegar la transcripción</option>
+            </optgroup>
+          </select></label>
+        <label class="f"><span class="l">Idioma de la voz</span>
+          <select id="lang">
+            <option value="es-AR">Español (Argentina)</option>
+            <option value="es-UY">Español (Uruguay)</option>
+            <option value="es-CL">Español (Chile)</option>
+            <option value="es-MX">Español (México)</option>
+            <option value="es-ES">Español (España)</option>
+            <option value="es-419">Español (Latinoamérica)</option>
+          </select></label>
+        <label class="f" id="keyRow"><span class="l">Clave de API</span>
+          <input type="password" id="apiKey" autocomplete="off" placeholder="Se guarda solo en este navegador"></label>
+        <label class="f" id="modelRow"><span class="l">Modelo</span>
+          <input type="text" id="model" placeholder=""></label>
+      </div>
+      <div class="row mtop">
+        <label class="row"><input type="checkbox" id="sendSlides"> Enviar las diapositivas a la IA (recomendado)</label>
+        <label class="row"><input type="checkbox" id="backup"> Guardar respaldo del audio</label>
+        <label class="row"><input type="checkbox" id="videoMode"> Grabar también video con la cámara y que Gemini lo analice (presencia, gestos, participación)</label>
+        <label class="row"><input type="checkbox" id="audioMode"> La IA escucha el audio grabado (más confiable que la transcripción del navegador)</label>
+        <label class="row"><input type="checkbox" id="announce"> Anunciar inicio y fin por parlante (para que la IA lo escuche)</label>
+        <label class="row"><input type="checkbox" id="autoDl"> Descargar la transcripción al terminar cada grupo</label>
+        <label class="row"><input type="checkbox" id="endVoice"> Terminar antes de tiempo si dicen "fin de la presentación" / "fin de las preguntas"</label>
+        <label class="row"><input type="checkbox" id="readAloud"> Leer la devolución en voz alta apenas llegue</label>
+      </div>
+      <div class="grid2 mtop" id="tRow">
+        <label class="f"><span class="l">Quién escucha el audio</span>
+          <select id="tProv">
+            <option value="auto">La misma IA (si es Gemini u OpenAI)</option>
+            <option value="gemini">Gemini (escucha audio)</option>
+            <option value="openai">OpenAI (Whisper)</option>
+          </select></label>
+        <label class="f" id="tKeyRow"><span class="l">Clave de esa IA (si es distinta de la evaluadora)</span>
+          <input type="password" id="tKey" autocomplete="off" placeholder="Se guarda solo en este navegador"></label>
+      </div>
+      <p class="note mtop" id="provNote"></p>
+      <div class="row mtop">
+        <button class="btn" id="testMic">🎤 Probar micrófono y transcripción</button>
+        <button class="btn" id="testAI">⚡ Probar conexión con la IA</button>
+      </div>
+      <div class="testbox" id="testBox" hidden></div>
+
+      <p class="note mtop">Variables que la página completa sola: {{EMPRESA}} {{GRUPO_NUM}} {{GRUPO_NOMBRE}} {{MINUTOS}} {{USADO}} {{DIAPOSITIVAS}} {{TRANSCRIPCION}} {{ROL}} {{CONTEXTO}} (los dos últimos vienen de la sección 3)</p>
+      <details class="mtop">
+        <summary><b>Modo A · Prompt de inicio</b> (se pega en la IA antes de cada grupo)</summary>
+        <textarea id="promptLive" spellcheck="false"></textarea>
+        <div class="row mtop">
+          <button class="btn small" id="promptLiveReset">Restaurar original</button>
+          <button class="btn small" id="promptLiveCopy">Copiar</button>
+        </div>
+      </details>
+      <details class="mtop">
+        <summary><b>Modo A · Mensaje de cierre</b> (se pega al terminar, con la transcripción)</summary>
+        <textarea id="closing" spellcheck="false" style="min-height:170px"></textarea>
+        <div class="row mtop">
+          <button class="btn small" id="closingReset">Restaurar original</button>
+        </div>
+      </details>
+      <details class="mtop">
+        <summary><b>Prompt para modo Manual / automático</b> (todo en un solo mensaje)</summary>
+        <textarea id="prompt" spellcheck="false"></textarea>
+        <div class="row mtop">
+          <button class="btn small" id="promptReset">Restaurar prompt original</button>
+          <button class="btn small" id="promptCopy">Copiar prompt</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- DEVOLUCIONES -->
+    <section class="card">
+      <h2>6 · Devoluciones guardadas</h2>
+      <p class="hint">Se guardan en este navegador a medida que cada grupo termina.</p>
+      <div id="resultsSetup" class="reslist"></div>
+    </section>
+
+    <section class="card">
+      <h2>7 · Respaldo y mudanza de la configuración</h2>
+      <p class="hint">Si cambiás la forma de abrir la página (por ejemplo, de archivo a una dirección https), el navegador empieza de cero. Exportá la configuración acá y cargala allá. Incluye grupos, presentaciones, logo, criterio y devoluciones; <b>no incluye la clave de API</b>.</p>
+      <div class="row">
+        <button class="btn" id="expBtn">⬇ Exportar configuración</button>
+        <label class="btn">⬆ Importar configuración<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+        <button class="btn" id="micHelpBtn">Ayuda: micrófono sin permisos repetidos</button>
+      </div>
+    </section>
+
+    <div class="row" style="justify-content:space-between">
+      <span class="note">Los datos y archivos quedan guardados en este navegador (no se suben a ningún servidor propio).</span>
+      <button class="btn small danger" id="wipe">Borrar todo y empezar de cero</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PRESENTACIÓN =================== -->
+<div id="view-stage" hidden>
+  <div class="st-head">
+    <div class="brand"><img id="stLogo" alt="" hidden><span class="name" id="stName"></span></div>
+    <div class="gwrap"><div class="glabel" id="glabel"></div><div class="gphase" id="gphase" hidden>RONDA DE PREGUNTAS</div></div>
+    <div class="timer" id="timer">07:00</div>
+  </div>
+  <div class="progress"><i id="progBar"></i></div>
+
+  <div class="stage">
+    <div class="centerbox" id="stPlaceholder"><span class="spinner" id="phSpin" hidden></span><div class="big" id="phText"></div></div>
+    <div class="slide-wrap" id="stSlide" hidden>
+      <img id="slideImg" alt="Diapositiva">
+      <div class="centerbox" id="noSlides" hidden><div class="big">Este grupo no tiene presentación adjunta</div></div>
+    </div>
+    <div class="centerbox thanks" id="stThanks" hidden>
+      <h1>¡Muchas gracias!</h1>
+      <div class="tg" id="tyGroup"></div>
+      <div class="ts" id="tyStatus"></div>
+      <button class="sbtn" id="btnShowResult" hidden>📝 Ver devolución</button>
+    </div>
+    <div class="vlayer" id="videoLayer" hidden>
+      <div class="vbar"><span id="vTitle"></span><button class="sbtn" id="vClose">✕ Cerrar video</button></div>
+      <video id="vPlayer" controls playsinline></video>
+    </div>
+    <div class="live" id="liveBox" hidden></div>
+    <div class="live" id="pauseBanner" hidden>⏸ Fin de la presentación. La grabación está en pausa: no se registra nada hasta que toques «Iniciar ronda de preguntas».</div>
+  </div>
+
+  <div class="st-foot">
+    <button class="sbtn" id="btnCfg">⚙ Configuración</button>
+    <select class="sel" id="groupSel" aria-label="Grupo a presentar"></select>
+    <button class="sbtn" id="btnPrep" hidden>🤖 Preparar IA</button>
+    <button class="sbtn main go" id="btnMain" disabled>▶ Iniciar presentación</button>
+    <button class="sbtn" id="btnSkipQA" hidden>Saltear preguntas</button>
+    <span class="navs"><button class="sbtn" id="btnPrev" aria-label="Anterior">◀</button><span id="slideCount">–</span><button class="sbtn" id="btnNext" aria-label="Siguiente">▶</button></span>
+    <span class="navs" id="vidBtns" hidden></span>
+    <span class="rec" id="pauseInd" hidden>⏸ Micrófono en pausa</span>
+    <span class="rec" id="recInd" hidden><b></b>Micrófono activo <span class="meter"><i id="lvl"></i></span></span>
+    <span class="sp"></span>
+    <button class="sbtn" id="btnInsecure" hidden style="background:#f59e0b;color:#1a1200">⚠ Micrófono: ver aviso</button>
+    <button class="sbtn" id="btnLive">Texto en vivo</button>
+    <button class="sbtn" id="btnRes">📝 Devoluciones</button>
+    <button class="sbtn" id="btnFs">⛶ Pantalla completa</button>
+  </div>
+</div>
+
+<div id="modalBack" hidden><div class="modal" role="dialog" aria-modal="true">
+  <header><h2 id="mTitle"></h2><button class="icon" id="mClose" aria-label="Cerrar">✕</button></header>
+  <div class="mbody" id="mBody"></div>
+  <footer id="mFoot"></footer>
+</div></div>
+<div id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+'use strict';
+
+/* =====================================================================
+   PROMPT POR DEFECTO DEL EVALUADOR
+   ===================================================================== */
+const DEFAULT_ROLE = `Sos un evaluador experto en equipos de trabajo, innovación y gestión de pymes, con experiencia en coordinación de servicios de salud (cirugías programadas). Evaluás presentaciones de equipos de coordinadores con criterio profesional, honestidad y tono constructivo.`;
+const DEFAULT_CONTEXT = `Empresa: {{EMPRESA}}, pyme que coordina cirugías.
+Desafío planteado a los coordinadores: se acercan las vacaciones de verano (fin e inicio de año), históricamente la época con menos cirugías porque nadie se opera antes de las vacaciones, salvo urgencias. Cada equipo debía pensar y desarrollar ideas que ayuden a superar la baja por estacionalidad.
+Cada grupo expone hasta {{MINUTOS}} minutos. La presentación la evalúan dos directivos y vos; tu devolución es una mirada complementaria y se da en voz alta, frente al grupo, al terminar.`;
+const GENERAL_ROLE = `Sos un evaluador experto en presentaciones de equipos de trabajo, comunicación y gestión, con criterio profesional, honestidad y tono constructivo.`;
+const GENERAL_CONTEXT = `Organización: {{EMPRESA}}.
+Tema o consigna de la presentación: [COMPLETÁ ACÁ: qué debían presentar los equipos y con qué objetivo].
+Cada grupo expone hasta {{MINUTOS}} minutos. La presentación la evalúan otras personas además de vos; tu devolución es una mirada complementaria y se da en voz alta, frente al grupo, al terminar.`;
+const DEFAULT_PROMPT = `# ROL
+{{ROL}}
+
+# CONTEXTO
+{{CONTEXTO}}
+
+# LO QUE RECIBÍS
+- Grupo: N° {{GRUPO_NUM}} – "{{GRUPO_NOMBRE}}".
+- Tiempo asignado: {{MINUTOS}} min. Tiempo utilizado: {{USADO}}.
+- Las diapositivas como imágenes, si se adjuntaron ({{DIAPOSITIVAS}}).
+- La transcripción automática de lo que dijeron, con marcas de tiempo [mm:ss] y avisos de cambio de diapositiva.
+
+# CÓMO EVALUAR
+- Considerá en conjunto lo dicho y lo mostrado en las diapositivas.
+- Basate solo en lo que realmente se dijo o se vio. No inventes datos, cifras ni ideas que no aparezcan.
+- La transcripción viene de reconocimiento de voz automático: puede tener errores de palabras, nombres propios o puntuación. No penalices al grupo por eso; interpretá por contexto y, si un tramo es ininteligible, decilo.
+- Si la transcripción está vacía o es muy corta, avisalo al principio y evaluá solo con las diapositivas, aclarando la limitación.
+- No se distingue quién habla: evaluás al equipo, no a personas individuales.
+- Sé exigente pero justo: señalá aciertos concretos y mejoras accionables, citando ejemplos de lo que presentaron.
+
+{{CRITERIOS}}
+
+{{FORMATO}}
+
+# TRANSCRIPCIÓN DE LA PRESENTACIÓN
+{{TRANSCRIPCION}}`;
+
+/* =====================================================================
+   MODO A: PROMPT DE INICIO (la IA escucha en vivo) Y MENSAJE DE CIERRE
+   ===================================================================== */
+const DEFAULT_PROMPT_LIVE = `# ROL
+{{ROL}}
+
+# CONTEXTO
+{{CONTEXTO}}
+
+# QUÉ VA A PASAR
+- Grupo que presenta: N° {{GRUPO_NUM}} – "{{GRUPO_NOMBRE}}".
+- Te adjunto el archivo de su presentación (diapositivas).
+- A partir de ahora vas a ESCUCHAR la exposición en vivo. Durante la presentación NO respondas, no interrumpas, no hagas comentarios ni preguntas: solo escuchá y tomá nota de lo que se dice y de cómo se vincula con las diapositivas. Aunque haya silencios o pausas largas, seguí escuchando y callado.
+- Se va a anunciar en voz alta "Comienza la presentación" y, al terminar, "Fin de la presentación". También puede que yo te escriba "FIN DE LA PRESENTACIÓN".
+- Cuando termine, te voy a pasar además una transcripción automática como respaldo. Usala para completar o corregir lo que no hayas escuchado bien, pero priorizá lo que escuchaste.
+
+# CÓMO EVALUAR
+- Considerá en conjunto lo dicho y lo mostrado en las diapositivas.
+- Basate solo en lo que realmente se dijo o se vio. No inventes datos, cifras ni ideas que no hayan aparecido.
+- El audio puede tener ruido o errores de reconocimiento. No penalices al grupo por eso; interpretá por contexto y, si un tramo no se entendió, decilo.
+- Si casi no escuchaste nada, avisalo al principio y evaluá con las diapositivas y la transcripción de respaldo, aclarando la limitación.
+- Evaluás al equipo, no a personas individuales.
+- Sé exigente pero justo: señalá aciertos concretos y mejoras accionables, citando ejemplos de lo que presentaron.
+
+{{CRITERIOS}}
+
+{{FORMATO}}
+
+Si entendiste, respondé solo: "Listo, te escucho." y esperá en silencio.`;
+
+const DEFAULT_CLOSING = `FIN DE LA PRESENTACIÓN.
+
+Grupo {{GRUPO_NUM}} – "{{GRUPO_NOMBRE}}". Tiempo asignado: {{MINUTOS}} min. Tiempo utilizado: {{USADO}}.
+
+Te paso la transcripción automática de lo que dijeron (con marcas de tiempo y avisos de cambio de diapositiva) como respaldo. Usala para completar o corregir lo que hayas escuchado mal o no hayas podido escuchar, pero priorizá lo que oíste. Puede tener errores de reconocimiento de voz.
+
+Ahora hacé la devolución completa con el formato indicado.
+
+TRANSCRIPCIÓN AUTOMÁTICA:
+{{TRANSCRIPCION}}`;
+
+/* =====================================================================
+   CRITERIO DE EVALUACIÓN (único para todos los grupos)
+   ===================================================================== */
+const CRIT_DEFS = [
+  ['Comprensión del problema', '¿entienden por qué baja la demanda en esta época y qué lo causa (pacientes, médicos, obras sociales, agenda)?'],
+  ['Creatividad e innovación de las ideas', 'originalidad y diferencia respecto de lo que ya se hace.'],
+  ['Viabilidad y plan de implementación', 'pasos, responsables, recursos, plazos, costos y riesgos.'],
+  ['Impacto esperado en la estacionalidad', 'cuánto podría mover la aguja, con indicadores (KPIs) y cuantificación realista.'],
+  ['Claridad y calidad de la presentación', 'estructura, mensaje, diapositivas, oratoria.'],
+  ['Manejo del tiempo y cierre', 'ritmo, uso del tiempo, conclusión y llamado a la acción.']
+];
+const GEN_DEFS = [
+  ['Claridad del mensaje y estructura', '¿se entiende qué proponen o cuentan, con un hilo conductor, orden lógico y cierre claro?'],
+  ['Contenido y fundamentos', 'solidez de la información, datos, argumentos y ejemplos; ajuste a la consigna.'],
+  ['Creatividad y originalidad', 'ideas propias y diferentes de lo habitual.'],
+  ['Aplicabilidad y utilidad', 'viabilidad, pasos concretos y valor para la organización o el público.'],
+  ['Diapositivas y comunicación oral', 'diseño, apoyo visual, oratoria y trabajo en equipo.'],
+  ['Manejo del tiempo y cierre', 'ritmo, uso del tiempo, conclusión y llamado a la acción.']
+];
+const GEN_FORMAT = `# FORMATO DE LA DEVOLUCIÓN
+Español rioplatense, tono cercano y profesional. Máximo 400 palabras (se va a leer en voz alta, unos 3 minutos). Sin tablas. Usá exactamente esta estructura:
+
+## Devolución – Grupo {{GRUPO_NUM}}: {{GRUPO_NOMBRE}}
+**Lo que escuché:** 2 o 3 líneas con la idea central, en tus palabras.
+**Puntajes:**
+- Claridad y estructura – x/10 – motivo breve
+- Contenido y fundamentos – x/10 – motivo breve
+- Creatividad y originalidad – x/10 – motivo breve
+- Aplicabilidad y utilidad – x/10 – motivo breve
+- Diapositivas y comunicación – x/10 – motivo breve
+- Manejo del tiempo y cierre – x/10 – motivo breve
+**Nota global:** x,x/10
+**Lo mejor:** 2 o 3 puntos concretos.
+**Para mejorar:** 2 o 3 puntos accionables.
+**Preguntas que les haría:** 2 preguntas que profundicen el tema.
+**Cierre:** una frase de reconocimiento al equipo.`;
+const PROFILES = {
+  estandar: { name: 'Estándar · equilibrado', w: [15, 20, 20, 20, 15, 10], desc: 'Reparte el peso de forma pareja entre problema, creatividad, viabilidad e impacto. Es el criterio por defecto.' },
+  impacto:  { name: 'Enfocado en viabilidad e impacto', w: [10, 10, 25, 30, 15, 10], desc: 'Premia las ideas que se pueden ejecutar y que mueven más la aguja en los meses de baja (viabilidad 25 %, impacto 30 %).' },
+  general:  { name: 'General · cualquier presentación', w: [20, 20, 20, 15, 15, 10], defs: GEN_DEFS, fmt: GEN_FORMAT, desc: 'Criterio neutro para cualquier tipo de presentación: claridad, contenido, creatividad, aplicabilidad, comunicación y manejo del tiempo.' },
+  creativo: { name: 'Enfocado en creatividad e innovación', w: [10, 35, 15, 20, 10, 10], desc: 'Premia las ideas más originales y diferentes (creatividad 35 %), sin dejar de mirar viabilidad e impacto.' }
+};
+function criteriaText(w, defs) {
+  defs = defs || CRIT_DEFS;
+  return '# CRITERIOS (puntuá cada uno de 1 a 10 y justificalo en una línea)\n'
+    + defs.map((c, i) => `${i + 1}. ${c[0]} (${w[i]}%): ${c[1]}`).join('\n')
+    + '\nNota global = promedio ponderado sobre 10, con un decimal.';
+}
+const FORMAT_TEXT = `# FORMATO DE LA DEVOLUCIÓN
+Español rioplatense, tono cercano y profesional. Máximo 400 palabras (se va a leer en voz alta, unos 3 minutos). Sin tablas. Usá exactamente esta estructura:
+
+## Devolución – Grupo {{GRUPO_NUM}}: {{GRUPO_NOMBRE}}
+**Lo que escuché:** 2 o 3 líneas con la idea central, en tus palabras.
+**Puntajes:**
+- Comprensión del problema – x/10 – motivo breve
+- Creatividad e innovación – x/10 – motivo breve
+- Viabilidad y plan – x/10 – motivo breve
+- Impacto esperado – x/10 – motivo breve
+- Presentación y comunicación – x/10 – motivo breve
+- Manejo del tiempo y cierre – x/10 – motivo breve
+**Nota global:** x,x/10
+**Lo mejor:** 2 o 3 puntos concretos.
+**Para mejorar:** 2 o 3 puntos accionables.
+**Preguntas que les haría:** 2 preguntas que profundicen la idea.
+**Cierre:** una frase de reconocimiento al equipo.`;
+const profText = k => { const P = PROFILES[k] || PROFILES.estandar; return criteriaText(P.w, P.defs) + '\n\n' + (P.fmt || FORMAT_TEXT); };
+const FAIRNESS = `# EQUIDAD ENTRE GRUPOS (la misma vara para todos)
+- Todos los grupos se evalúan con exactamente este mismo criterio, escala y ponderación, y de forma independiente: no compares con otros grupos ni supongas cómo les fue a otros.
+- Escala absoluta: 1 a 3 = insuficiente; 4 a 5 = básico, con carencias importantes; 6 a 7 = bueno, cumple pero con aspectos a mejorar; 8 a 9 = muy bueno, sólido y bien fundamentado; 10 = excepcional (muy poco frecuente).
+- Puntuá solo lo que tenga evidencia en lo dicho o en las diapositivas. No premies ni penalices el estilo personal, el acento, los nervios ni la calidad del audio.
+- Si dos grupos presentaran lo mismo, la nota tendría que ser la misma.`;
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function toast(msg, type = '', ms = 6000) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+
+function hexToRgb(h) {
+  h = (h || '').replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  return isNaN(n) ? [15, 42, 71] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function isDark(hex) {
+  const [r, g, b] = hexToRgb(hex).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.4;
+}
+function applyTheme() {
+  const dark = isDark(cfg.bg);
+  const r = document.documentElement.style;
+  r.setProperty('--bg', cfg.bg);
+  r.setProperty('--fg', dark ? '#ffffff' : '#0f172a');
+  r.setProperty('--pill', dark ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.65)');
+}
+
+/* =====================================================================
+   CONFIGURACIÓN (localStorage) Y ARCHIVOS (IndexedDB)
+   ===================================================================== */
+const DEFAULT_MODELS = { anthropic: 'claude-sonnet-5-5', openai: 'gpt-4o', gemini: 'gemini-3.7-flash' };
+const defaultCfg = () => ({
+  eventTitle: 'Desafío de estacionalidad', company: 'Mi Empresa', bg: '#0f2a47', minutes: 7, qaMinutes: 5, hasLogo: false,
+  groups: [{ id: uid(), number: 1, name: '', fileName: '', pages: 0, videos: [] }],
+  results: {}, transcripts: {},
+  ai: { provider: 'anthropic', key: '', model: '', lang: 'es-AR', backup: true, audioMode: true, videoMode: true, tProv: 'auto', tKey: '', sendSlides: true, announce: true, autoDl: true, endVoice: true, readAloud: false,
+        prompt: DEFAULT_PROMPT, promptLive: DEFAULT_PROMPT_LIVE, closing: DEFAULT_CLOSING,
+        evalProfile: 'estandar', evalCustom: '', evalFile: '', fairness: true, profileLock: false, role: DEFAULT_ROLE, context: DEFAULT_CONTEXT, preset: 'estacionalidad', pv: 3 }
+});
+function loadCfg() {
+  try {
+    const o = JSON.parse(localStorage.getItem('desafio.cfg') || 'null');
+    if (o) {
+      const d = defaultCfg(), c = { ...d, ...o, ai: { ...d.ai, ...(o.ai || {}) } };
+      if ((o.ai || {}).pv !== 2 && (o.ai || {}).pv !== 3) {   // los prompts ahora toman el criterio elegido en Configuración: se actualizan a la versión nueva
+        c.ai.prompt = DEFAULT_PROMPT; c.ai.promptLive = DEFAULT_PROMPT_LIVE; migratedPrompts = true;
+      }
+      if ((o.ai || {}).pv !== 3) {   // rol y contexto ahora son editables: los prompts originales pasan a usar {{ROL}} y {{CONTEXTO}}
+        const OLD = 'con experiencia en coordinación de servicios de salud';
+        if (!c.ai.prompt || c.ai.prompt.includes(OLD)) c.ai.prompt = DEFAULT_PROMPT;
+        if (!c.ai.promptLive || c.ai.promptLive.includes(OLD)) c.ai.promptLive = DEFAULT_PROMPT_LIVE;
+        c.ai.pv = 3;
+      }
+      return c;
+    }
+  } catch (e) { console.warn(e); }
+  return defaultCfg();
+}
+let migratedPrompts = false;
+let cfg = loadCfg();
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { try { localStorage.setItem('desafio.cfg', JSON.stringify(cfg)); } catch (e) { console.warn(e); } }, 150);
+}
+
+const Store = {
+  mem: new Map(), db: null,
+  async init() {
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('desafio-pres', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('files');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.onblocked = () => rej(new Error('blocked'));
+      });
+    } catch (e) { this.db = null; console.warn('IndexedDB no disponible: los archivos se guardan solo mientras la pestaña esté abierta.', e); }
+  },
+  req(mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction('files', mode);
+      const q = fn(t.objectStore('files'));
+      t.oncomplete = () => res(q && q.result);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  },
+  async put(k, v) { this.mem.set(k, v); if (!this.db) return false; try { await this.req('readwrite', s => s.put(v, k)); return true; } catch (e) { console.warn(e); return false; } },
+  async get(k) {
+    if (this.mem.has(k)) return this.mem.get(k);
+    if (this.db) try { const v = await this.req('readonly', s => s.get(k)); if (v) this.mem.set(k, v); return v; } catch (e) { console.warn(e); }
+  },
+  async del(k) { this.mem.delete(k); if (this.db) try { await this.req('readwrite', s => s.delete(k)); } catch (e) { console.warn(e); } }
+};
+
+/* =====================================================================
+   DIAPOSITIVAS: PDF / IMÁGENES -> JPEG (dataURL)
+   ===================================================================== */
+const MAX_SLIDES = 40, TARGET_W = 1400;
+const slideCache = new Map();
+
+async function pdfToImages(file) {
+  if (!window.pdfjsLib) throw new Error('No se pudo cargar el lector de PDF. Hace falta conexión a internet para abrir PDF.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const out = [], n = Math.min(pdf.numPages, MAX_SLIDES);
+  for (let i = 1; i <= n; i++) {
+    const page = await pdf.getPage(i);
+    const v1 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: Math.min(2.5, TARGET_W / v1.width) });
+    const c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    out.push(c.toDataURL('image/jpeg', 0.82));
+    page.cleanup();
+  }
+  if (pdf.numPages > MAX_SLIDES) toast(`El PDF tiene ${pdf.numPages} páginas: se usan las primeras ${MAX_SLIDES}.`, 'warn');
+  return out;
+}
+function imageToJpeg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const sc = Math.min(1, TARGET_W / im.width), c = document.createElement('canvas');
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Imagen no válida: ' + file.name)); };
+    im.src = url;
+  });
+}
+async function _loadSlides(gid) {
+  const rec = await Store.get('g-' + gid);
+  if (!rec || !rec.files || !rec.files.length) return [];
+  const first = rec.files[0];
+  if (first.type === 'application/pdf' || /\.pdf$/i.test(first.name)) return pdfToImages(first.file);
+  const out = [];
+  for (const f of rec.files) out.push(await imageToJpeg(f.file));
+  return out;
+}
+function loadSlides(gid) {
+  if (!slideCache.has(gid)) slideCache.set(gid, _loadSlides(gid).catch(e => { slideCache.delete(gid); throw e; }));
+  return slideCache.get(gid);
+}
+
+/* =====================================================================
+   CAPTURA DE AUDIO + TRANSCRIPCIÓN EN VIVO
+   ===================================================================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const Cap = {
+  stream: null, recog: null, wanted: false, rec: null, chunks: [], ctx: null, raf: 0,
+  segments: [], interim: '', ignore: false, paused: false, pausedMs: 0, pauseStart: 0, t0: 0, opts: {}, error: null, endRes: null, running: false,
+  now() { return (Date.now() - this.t0 - this.pausedMs) / 1000; },   // no cuenta los tiempos de pausa
+  async start(opts) {
+    this.opts = opts; this.segments = []; this.interim = ''; this.chunks = []; this.error = null; this.paused = false; this.pausedMs = 0;
+    this.t0 = Date.now();
+    const aconf = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    this.videoError = null; this.vrec = null; this.vchunks = [];
+    if (opts.video) {
+      try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: aconf, video: { width: { ideal: 426 }, height: { ideal: 240 }, frameRate: { ideal: 12 } } }); }
+      catch (e) { this.videoError = e.name || 'error'; this.stream = await navigator.mediaDevices.getUserMedia({ audio: aconf }); }
+    } else this.stream = await navigator.mediaDevices.getUserMedia({ audio: aconf });
+    this.running = true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      const src = this.ctx.createMediaStreamSource(this.stream), an = this.ctx.createAnalyser();
+      an.fftSize = 512; src.connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      const loop = () => {
+        an.getByteTimeDomainData(buf);
+        let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+        opts.onLevel && opts.onLevel(Math.min(1, m / 80));
+        this.raf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) { console.warn('Medidor no disponible', e); }
+    if (opts.backup && window.MediaRecorder) {
+      try {
+        const aStream = this.stream.getVideoTracks().length ? new MediaStream(this.stream.getAudioTracks()) : this.stream;
+        try { this.rec = new MediaRecorder(aStream, { audioBitsPerSecond: 48000 }); } catch (e0) { this.rec = new MediaRecorder(aStream); }
+        this.rec.ondataavailable = e => {
+          if (e.data && e.data.size) this.chunks.push(e.data);
+          // guardado incremental: si se cierra la pestaña, el audio no se pierde
+          const n = Date.now();
+          if (n - (this.lastPers || 0) > 10000 && typeof S !== 'undefined' && S.gid) { this.lastPers = n; Store.put('recpart-' + S.gid, { blobs: this.chunks.slice(), type: (this.rec && this.rec.mimeType) || 'audio/webm' }); }
+        };
+        this.recT0 = Date.now(); this.lastPers = 0;
+        this.rec.start(5000);
+        if (this.stream.getVideoTracks().length) {
+          try {
+            const mt = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));   // MP4 si el navegador lo permite
+            this.vrec = new MediaRecorder(this.stream, { mimeType: mt, videoBitsPerSecond: 100000, audioBitsPerSecond: 32000 });
+            this.vrec.ondataavailable = e => { if (e.data && e.data.size) this.vchunks.push(e.data); };
+            this.vrec.start(5000);
+          } catch (e1) { this.vrec = null; this.videoError = 'recorder'; console.warn('Grabación de video no disponible', e1); }
+        }
+      } catch (e) { this.rec = null; console.warn('Respaldo de audio no disponible', e); }
+    }
+    if (SR) this.startRecog(); else { this.error = 'unsupported'; opts.onStatus && opts.onStatus('unsupported'); }
+  },
+  flush() {
+    const t = this.ignore ? '' : this.interim.trim();
+    if (t) this.segments.push({ t: Math.max(0, this.now() - 1), text: t });
+    this.interim = '';
+  },
+  startRecog() {
+    const r = this.recog = new SR();
+    r.lang = this.opts.lang || 'es-AR'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {
+      if (this.ignore) { this.interim = ''; return; }   // mientras la página habla por el parlante, no transcribe
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { const t = res[0].transcript.trim(); if (t) { this.segments.push({ t: this.now(), text: t }); this.opts.onFinal && this.opts.onFinal(t); } }
+        else interim += res[0].transcript;
+      }
+      this.interim = interim;
+      this.opts.onUpdate && this.opts.onUpdate(this);
+    };
+    r.onerror = e => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.wanted = false; this.error = 'denied'; }
+      else if (e.error === 'network') this.error = 'network';
+      else if (e.error === 'audio-capture') this.error = 'nomic';
+      this.opts.onStatus && this.opts.onStatus(this.error || e.error);
+    };
+    r.onend = () => {
+      this.flush();
+      if (this.wanted) { const again = n => setTimeout(() => { if (!this.wanted) return; try { r.start(); } catch (e) { if (n < 5) again(n + 1); } }, n ? 150 : 20); again(0); }   // reinicio casi inmediato: no se pierden palabras
+      else if (this.endRes) this.endRes();
+    };
+    this.wanted = true;
+    try { r.start(); } catch (e) { console.warn(e); }
+  },
+  mute() { if (this.stream) this.stream.getAudioTracks().forEach(t => t.enabled = false); },
+  // Pausa real: silencia el micrófono, detiene la transcripción y pausa el respaldo de audio. No se registra nada hasta resume().
+  async pause() {
+    this.mute(); this.wanted = false;
+    await new Promise(res => {
+      if (!this.recog) return res();
+      let d = false; const fin = () => { if (!d) { d = true; res(); } };
+      this.endRes = fin; setTimeout(fin, 2000);
+      try { this.recog.stop(); } catch (e) { fin(); }
+    });
+    this.flush();
+    if (this.rec && this.rec.state === 'recording') { try { this.rec.pause(); } catch (e) { console.warn(e); } }
+    if (this.vrec && this.vrec.state === 'recording') { try { this.vrec.pause(); } catch (e) { console.warn(e); } }
+    this.paused = true; this.pauseStart = Date.now();
+  },
+  resume() {
+    if (!this.paused) return;
+    this.pausedMs += Date.now() - this.pauseStart; this.paused = false;
+    if (this.stream) this.stream.getAudioTracks().forEach(t => t.enabled = true);
+    if (this.rec && this.rec.state === 'paused') { try { this.rec.resume(); } catch (e) { console.warn(e); } }
+    if (this.vrec && this.vrec.state === 'paused') { try { this.vrec.resume(); } catch (e) { console.warn(e); } }
+    if (SR) this.startRecog();
+  },
+  async stop() {
+    this.mute();                 // 1) silenciar el micrófono ya mismo
+    this.wanted = false;
+    await new Promise(res => { // 2) cerrar la transcripción (espera hasta 2 s los últimos resultados)
+      if (!this.recog || this.paused) return res();
+      let d = false; const fin = () => { if (!d) { d = true; res(); } };
+      this.endRes = fin; setTimeout(fin, 2000);
+      try { this.recog.stop(); } catch (e) { fin(); }
+    });
+    this.flush();
+    let audio = null;
+    if (this.rec && this.rec.state !== 'inactive') {
+      audio = await new Promise(res => {
+        const type = this.rec.mimeType || 'audio/webm';
+        this.rec.onstop = () => res(this.chunks.length ? new Blob(this.chunks, { type }) : null);
+        try { this.rec.stop(); } catch (e) { res(null); }
+      });
+    }
+    let video = null;
+    if (this.vrec && this.vrec.state !== 'inactive') {
+      video = await new Promise(res => {
+        this.vrec.onstop = () => res(this.vchunks.length ? new Blob(this.vchunks, { type: ((this.vrec.mimeType || 'video/webm').split(';')[0]) }) : null);
+        try { this.vrec.stop(); } catch (e) { res(null); }
+      });
+    }
+    this.vrec = null;
+    cancelAnimationFrame(this.raf);
+    try { this.ctx && this.ctx.close(); } catch (e) {}
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());  // 3) soltar el micrófono
+    this.stream = null; this.recog = null; this.rec = null; this.running = false;
+    return { segments: this.segments.slice(), audio, video, videoError: this.videoError, error: this.error };
+  }
+};
+
+/* =====================================================================
+   LLAMADAS A LA IA
+   ===================================================================== */
+function modelFor(p) { return (cfg.ai.model || '').trim() || DEFAULT_MODELS[p]; }
+// Gemini a veces responde "alta demanda" (503/429). Reintenta y, si sigue, prueba con otros modelos Flash.
+const GEMINI_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+const isBusy = m => /high demand|overload|unavailable|try again later|503|429|rate.?limit|resource.?exhausted|temporar/i.test(m || '');
+async function geminiGenerate(body, key, signal) {
+  const first = modelFor('gemini'), models = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
+  let lastMsg = '', quotaHit = false;
+  for (let i = 0; i < models.length; i++) {
+    for (let a = 0; a < 2; a++) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(models[i])}:generateContent`, {
+        method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (r.ok) { if (i > 0) console.warn('Gemini respondió con el modelo alternativo', models[i]); return j; }
+      lastMsg = (j.error && j.error.message) || ('Error ' + r.status);
+      if (r.status === 404 && i > 0) break;                       // ese modelo alternativo no existe: probar el siguiente
+      if (/quota|per day|exceeded your current/i.test(lastMsg)) { quotaHit = true; break; }   // cupo diario agotado: no insistir con este modelo
+      if (!(isBusy(lastMsg) || r.status === 503 || r.status === 429 || (r.status === 404 && i === 0))) throw new Error(lastMsg);
+      if (a === 0 && r.status !== 404) await sleep(2500);
+      else break;
+    }
+  }
+  if (quotaHit) throw new Error('Se agotó el cupo (quota) de Gemini: la capa gratuita permite muy pocos pedidos por día y por modelo (en tu cuenta, 20). Se renueva a la medianoche, hora del Pacífico. Activá la facturación en Google AI Studio o esperá. Detalle: ' + lastMsg.slice(0, 160));
+  throw new Error(lastMsg);
+}
+
+async function callAI(promptText, slides) {
+  const { provider, key } = cfg.ai, model = modelFor(provider);
+  if (!key.trim()) throw new Error('Falta la clave de API.');
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 180000);
+  const b64 = d => d.split(',')[1];
+  try {
+    let r, j;
+    if (provider === 'anthropic') {
+      const content = [];
+      slides.forEach(it => { content.push({ type: 'text', text: it.label }); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64(it.data) } }); });
+      content.push({ type: 'text', text: promptText });
+      r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'x-api-key': key.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model, max_tokens: 2500, messages: [{ role: 'user', content }] })
+      });
+      j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('Error ' + r.status));
+      return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    }
+    if (provider === 'openai') {
+      const content = [];
+      slides.forEach(it => { content.push({ type: 'text', text: it.label }); content.push({ type: 'image_url', image_url: { url: it.data } }); });
+      content.push({ type: 'text', text: promptText });
+      r = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + key.trim() },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content }] })
+      });
+      j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('Error ' + r.status));
+      return ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim();
+    }
+    if (provider === 'gemini') {
+      const parts = [];
+      slides.forEach(it => { parts.push({ text: it.label }); parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64(it.data) } }); });
+      parts.push({ text: promptText });
+      j = await geminiGenerate({ contents: [{ role: 'user', parts }] }, key.trim(), ctl.signal);
+      const c = j.candidates && j.candidates[0];
+      return ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('\n').trim();
+    }
+    throw new Error('Proveedor no válido.');
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('La IA tardó demasiado en responder (más de 3 minutos).');
+    throw e;
+  } finally { clearTimeout(to); }
+}
+
+
+/* =====================================================================
+   ESCUCHA DEL AUDIO GRABADO (la IA transcribe la grabación)
+   ===================================================================== */
+function audioEngine() {
+  const A = cfg.ai;
+  if (A.tProv === 'openai' || A.tProv === 'gemini') {
+    const key = (A.tKey || '').trim() || (A.provider === A.tProv ? (A.key || '').trim() : '');
+    return key ? { p: A.tProv, key } : null;
+  }
+  if ((A.provider === 'openai' || A.provider === 'gemini') && (A.key || '').trim()) return { p: A.provider, key: A.key.trim() };
+  return null;
+}
+const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+async function wavFromBlob(blob, maxBytes) {
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  try {
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const rate = Math.max(8000, Math.min(16000, Math.floor(maxBytes / 2 / buf.duration)));
+    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * rate)), rate);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    const data = (await off.startRendering()).getChannelData(0);
+    const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+    const w = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); out.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+    out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, data.length * 2, true);
+    for (let i = 0; i < data.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i])) * 0x7fff, true);
+    return new Blob([out], { type: 'audio/wav' });
+  } finally { try { ac.close(); } catch (e) {} }
+}
+function parseTimed(text) {
+  const segs = [];
+  for (const raw of String(text).split(/\r?\n/)) {
+    const m = raw.match(/^\s*[\[(]?(\d{1,3}):(\d{2})(?::(\d{2}))?[\])]?\s*[-–—:]?\s*(.+)$/);
+    if (m) {
+      const t = m[3] !== undefined ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : (+m[1]) * 60 + (+m[2]);
+      const tx = m[4].trim(); if (tx) segs.push({ t, text: tx });
+    } else if (raw.trim() && segs.length) segs[segs.length - 1].text += ' ' + raw.trim();
+  }
+  return segs;
+}
+async function geminiHear(blob, key, mime) {
+  const body = { contents: [{ role: 'user', parts: [
+    { text: 'Transcribí LITERALMENTE, en español, este audio de una exposición de un equipo de trabajo. Una línea por frase o pausa natural, y cada línea debe empezar con la marca de tiempo [mm:ss] contada desde el inicio del audio. No resumas, no corrijas, no comentes y no inventes nada; si algo no se entiende escribí (inaudible). Puede haber varias voces (quienes exponen y quienes preguntan). Respondé solo con la transcripción.' },
+    { inline_data: { mime_type: mime, data: await blobB64(blob) } }] }] };
+  const j = await geminiGenerate(body, key);
+  const c = j.candidates && j.candidates[0];
+  const text = ((c && c.content && c.content.parts) || []).map(x => x.text || '').join('\n').trim();
+  if (!text) throw new Error('Gemini no devolvió texto del audio.');
+  return text;
+}
+async function hearOnce(blob, eng) {
+  if (eng.p === 'openai') {
+    const fd = new FormData();
+    fd.append('file', blob, 'audio.webm'); fd.append('model', 'whisper-1'); fd.append('language', 'es'); fd.append('response_format', 'verbose_json');
+    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { authorization: 'Bearer ' + eng.key }, body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || ('Error ' + r.status));
+    const segs = (j.segments || []).filter(x => !(x.no_speech_prob > 0.85)).map(x => ({ t: x.start, text: String(x.text).trim() })).filter(x => x.text);
+    if (segs.length) return segs;
+    if (j.text && j.text.trim()) return [{ t: 0, text: j.text.trim() }];
+    return [];
+  }
+  let text;
+  const base = ((blob.type || 'audio/webm').split(';')[0]) || 'audio/webm';
+  try { text = await geminiHear(blob, eng.key, base); }
+  catch (e) {
+    if (!/mime|support|format|invalid|argument/i.test(e.message)) throw e;
+    text = await geminiHear(await wavFromBlob(blob, 13e6), eng.key, 'audio/wav');   // formato alternativo
+  }
+  const segs = parseTimed(text);
+  return segs.length ? segs : [{ t: 0, text }];
+}
+// Devuelve los segmentos [{t,text}] en la misma línea de tiempo que la presentación (t en segundos). Reintenta solo.
+async function transcribeAudio(blob, eng, offsetSec) {
+  if (blob.size > 24 * 1024 * 1024) throw new Error('El audio es demasiado grande (' + Math.round(blob.size / 1048576) + ' MB).');
+  let last;
+  for (let a = 1; a <= 3; a++) {
+    try {
+      const segs = await Promise.race([hearOnce(blob, eng), new Promise((_, no) => setTimeout(() => no(new Error('La escucha del audio tardó demasiado.')), 240000))]);
+      return segs.map(x => ({ t: Math.max(0, x.t - (offsetSec || 0)), text: x.text }));
+    } catch (e) {
+      last = e;
+      if (!isBusy(e.message) && /api key|clave|401|403|credit|billing|quota|permission|authentication/i.test(e.message)) break;
+      if (a < 3) await sleep(3000 * a);
+    }
+  }
+  throw last;
+}
+
+async function geminiUpload(blob, key, mime) {
+  const base = 'https://generativelanguage.googleapis.com';
+  const st = await fetch(base + '/upload/v1beta/files', { method: 'POST', headers: { 'x-goog-api-key': key, 'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
+    'X-Goog-Upload-Header-Content-Length': String(blob.size), 'X-Goog-Upload-Header-Content-Type': mime, 'content-type': 'application/json' }, body: JSON.stringify({ file: { display_name: 'presentacion' } }) });
+  const url = st.headers.get('x-goog-upload-url');
+  if (!st.ok || !url) throw new Error('No pude subir el video grande a Gemini.');
+  const up = await fetch(url, { method: 'POST', headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' }, body: blob });
+  const j = await up.json(); if (!up.ok || !j.file) throw new Error((j.error && j.error.message) || 'Falló la subida del video.');
+  let f = j.file;
+  for (let i = 0; i < 40 && f.state === 'PROCESSING'; i++) {
+    await sleep(2000);
+    const r = await fetch(base + '/v1beta/' + f.name, { headers: { 'x-goog-api-key': key } }); f = await r.json();
+  }
+  if (f.state && f.state !== 'ACTIVE') throw new Error('Gemini no pudo procesar el video.');
+  return f.uri;
+}
+const vidExt = b => (/mp4/i.test((b && b.type) || '') ? 'mp4' : 'webm');
+const OBS_MARK = '===OBSERVACIONES===';
+async function geminiWatch(blob, key) {
+  const mime = (blob.type || 'video/webm').split(';')[0] || 'video/webm';
+  const part = blob.size <= 13e6 ? { inline_data: { mime_type: mime, data: await blobB64(blob) } } : { file_data: { mime_type: mime, file_uri: await geminiUpload(blob, key, mime) } };
+  const ask = `Este es el video de una exposición de un equipo de trabajo. Hacé DOS cosas.
+1) TRANSCRIPCIÓN literal en español, una línea por frase o pausa natural, cada una iniciada con la marca [mm:ss] desde el inicio del video. No resumas, no corrijas ni inventes; si algo no se entiende, escribí (inaudible). Puede haber varias voces (quienes exponen y quienes preguntan).
+2) Después de la transcripción, escribí en una línea sola exactamente ${OBS_MARK} y debajo observaciones BREVES y OBJETIVAS de lo que se ve: cuántas personas aparecen, quiénes hablan y cuánto reparten la palabra, contacto visual con el público, postura y gestos, si leen o improvisan, uso de la pantalla o de material, y cómo reaccionan en las preguntas. Describí solo lo que realmente se ve; no juzgues ni especules sobre personas, y si algo no se ve con claridad, decilo.`;
+  const j = await geminiGenerate({ contents: [{ role: 'user', parts: [part, { text: ask }] }] }, key);
+  const c = j.candidates && j.candidates[0];
+  const text = ((c && c.content && c.content.parts) || []).map(x => x.text || '').join('\n').trim();
+  if (!text) throw new Error('Gemini no devolvió resultado del video.');
+  const i = text.indexOf(OBS_MARK);
+  return { tr: (i >= 0 ? text.slice(0, i) : text).replace(/^\s*1\)\s*/, '').trim(), obs: i >= 0 ? text.slice(i + OBS_MARK.length).trim() : '' };
+}
+const obsBlock = obs => obs ? '\n\n== OBSERVACIONES DEL VIDEO (generadas automáticamente por Gemini; usalas como contexto de presencia y comunicación, con peso bajo y el mismo criterio para todos los grupos; si contradicen lo dicho o las diapositivas, priorizá estas) ==\n' + obs : '';
+// Escucha la grabación: primero intenta con el video (audio + imagen); si falla, con el audio solo.
+async function listen(audioBlob, videoBlob, eng, offsetSec) {
+  const out = { segs: null, src: '', obs: '', err: '' };
+  if (videoBlob && eng.p === 'gemini' && cfg.ai.videoMode) {
+    for (let a = 1; a <= 2 && !out.segs; a++) {
+      try {
+        const w = await Promise.race([geminiWatch(videoBlob, eng.key), new Promise((_, no) => setTimeout(() => no(new Error('el análisis del video tardó demasiado')), 300000))]);
+        const segs = parseTimed(w.tr); if (!segs.length && !w.tr) throw new Error('sin transcripción');
+        out.segs = (segs.length ? segs : [{ t: 0, text: w.tr }]).map(x => ({ t: Math.max(0, x.t - (offsetSec || 0)), text: x.text })); out.obs = w.obs; out.src = 'video';
+      } catch (e) { console.error(e); out.err = 'Análisis del video: ' + e.message + '. '; if (/api key|clave|401|403|quota|permission/i.test(e.message)) break; if (a < 2) await sleep(3000); }
+    }
+  }
+  if (!out.segs && audioBlob) {
+    try { out.segs = await transcribeAudio(audioBlob, eng, offsetSec); out.src = 'audio'; }
+    catch (e) { console.error(e); out.err += 'Escucha del audio: ' + e.message + '. '; }
+  }
+  return out;
+}
+async function pingEngine(eng) {
+  const r = eng.p === 'openai'
+    ? await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + eng.key } })
+    : await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': eng.key } });
+  if (!r.ok) { let m = 'Error ' + r.status; try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) {} throw new Error(m); }
+}
+// Control previo al inicio de cada grupo: avisa ANTES de presentar si algo va a fallar.
+async function preflight() {
+  const A = cfg.ai, sig = [A.provider, modelFor(A.provider), A.key, A.audioMode, A.tProv, A.tKey].join('|');
+  if (S.pre && S.pre.sig === sig && Date.now() - S.pre.at < 15 * 60000) return { ok: true, probs: [] };
+  const probs = [], to = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('no respondió a tiempo')), ms))]);
+  try {
+    if (A.provider === 'gemini') await to(pingEngine({ p: 'gemini', key: (A.key || '').trim() }), 15000);   // no gasta cupo de pedidos
+    else { const t = await to(callAI('Respondé solo con la palabra OK.', []), 25000); if (!t) probs.push('La IA evaluadora devolvió una respuesta vacía.'); }
+  }
+  catch (e) { probs.push('IA evaluadora: ' + e.message); }
+  if (A.audioMode) {
+    const eng = audioEngine();
+    if (!eng) probs.push('Claude no recibe audio: cargá una clave de Gemini u OpenAI en "Quién escucha el audio". Sin eso se usa solo la transcripción del navegador.');
+    else { try { await to(pingEngine(eng), 15000); } catch (e) { probs.push('Escucha del audio (' + (eng.p === 'openai' ? 'OpenAI' : 'Gemini') + '): ' + e.message); } }
+  }
+  if (!probs.length) { S.pre = { sig, at: Date.now() }; return { ok: true, probs }; }
+  return { ok: false, probs };
+}
+// Si la pestaña se cerró en medio de una grabación, recupera el audio guardado.
+async function recoverParts() {
+  const got = [];
+  for (const g of cfg.groups) {
+    let part; try { part = await Store.get('recpart-' + g.id); } catch (e) { continue; }
+    if (!part) continue;
+    const a = await Store.get('audio-' + g.id);
+    if (!a && part.blobs && part.blobs.length) {
+      await Store.put('audio-' + g.id, { blob: new Blob(part.blobs, { type: part.type || 'audio/webm' }) });
+      if (!cfg.transcripts[g.id]) cfg.transcripts[g.id] = { text: '(Recuperado del audio guardado; todavía sin transcribir.)', at: Date.now(), used: 0, qaUsed: 0, fromAudio: true };
+      got.push(groupLabel(g));
+    }
+    await Store.del('recpart-' + g.id);
+  }
+  if (got.length) { save(); toast('Recuperé el audio de ' + got.join(', ') + ' (la sesión se cortó). Generá la devolución desde Devoluciones guardadas.', 'warn', 12000); }
+}
+const pendingGroups = () => sortedGroups().filter(g => cfg.transcripts[g.id] && !cfg.results[g.id]);
+
+/* =====================================================================
+   MARKDOWN MÍNIMO, PORTAPAPELES, DESCARGAS, VOZ
+   ===================================================================== */
+function mdToHtml(md) {
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?![\s*])(.+?)\*/g, '$1<em>$2</em>');
+  let html = '', list = false;
+  for (const raw of esc(md).split(/\r?\n/)) {
+    const l = raw.trim(); let m;
+    if ((m = l.match(/^[-•]\s+(.*)/)) || (m = l.match(/^\*\s+(.*)/)) || (m = l.match(/^\d+[.)]\s+(.*)/))) {
+      if (!list) { html += '<ul>'; list = true; }
+      html += '<li>' + inline(m[1]) + '</li>'; continue;
+    }
+    if (list) { html += '</ul>'; list = false; }
+    if (!l) continue;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { const n = Math.min(5, m[1].length + 1); html += `<h${n}>${inline(m[2])}</h${n}>`; }
+    else if (/^-{3,}$/.test(l)) html += '<hr>';
+    else html += '<p>' + inline(l) + '</p>';
+  }
+  if (list) html += '</ul>';
+  return html;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = 0; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+    catch (e2) { return false; }
+  }
+}
+function download(name, data, type = 'text/plain') {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: type + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function pickVoice() {
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v => /^es-AR/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang));
+}
+function speak(md) {
+  if (!('speechSynthesis' in window)) { toast('Este navegador no puede leer en voz alta.', 'warn'); return; }
+  speechSynthesis.cancel();
+  const lines = md.replace(/[#*_`]/g, '').replace(/^\s*[-•]\s+/gm, '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const v = pickVoice();
+  lines.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.lang = (v && v.lang) || 'es-AR'; if (v) u.voice = v; speechSynthesis.speak(u); });
+}
+// Dice una frase por el parlante y espera a que termine (máx. maxMs). Es lo que la IA "escucha" por su micrófono.
+function sayAsync(text, maxMs = 9000) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return res();
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text), v = pickVoice();
+      u.lang = (v && v.lang) || 'es-AR'; if (v) u.voice = v;
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+    } catch (e) { fin(); }
+    setTimeout(fin, maxMs);
+  });
+}
+const stopSpeak = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+
+/* =====================================================================
+   MODAL
+   ===================================================================== */
+function openModal(title, bodyHtml, actions = []) {
+  $('#mTitle').textContent = title;
+  $('#mBody').innerHTML = bodyHtml;
+  const f = $('#mFoot'); f.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || ''); b.textContent = a.label;
+    b.onclick = () => a.onClick(b);
+    f.appendChild(b);
+  });
+  const c = document.createElement('button'); c.className = 'btn'; c.textContent = 'Cerrar'; c.onclick = closeModal; f.appendChild(c);
+  $('#modalBack').hidden = false;
+}
+function closeModal() { stopSpeak(); $('#modalBack').hidden = true; }
+$('#mClose').onclick = closeModal;
+$('#modalBack').addEventListener('mousedown', e => { if (e.target.id === 'modalBack') closeModal(); });
+
+/* =====================================================================
+   VISTA DE CONFIGURACIÓN
+   ===================================================================== */
+let logoURL = null;
+const SWATCHES = ['#0f2a47', '#0b6e6e', '#7c1d3d', '#1f2937', '#ffffff', '#f4f1ea'];
+
+const sortedGroups = () => [...cfg.groups].sort((a, b) => (a.number - b.number));
+const groupLabel = g => `Grupo ${g.number}${g.name ? ' · ' + g.name : ''}`;
+
+async function refreshLogo() {
+  if (logoURL) { URL.revokeObjectURL(logoURL); logoURL = null; }
+  if (cfg.hasLogo) {
+    const rec = await Store.get('logo');
+    if (rec && rec.file) logoURL = URL.createObjectURL(rec.file);
+  }
+  const has = !!logoURL;
+  for (const id of ['#logoPrev', '#envLogo', '#stLogo']) { const el = $(id); el.hidden = !has; if (has) el.src = logoURL; else el.removeAttribute('src'); }
+  $('#logoDel').hidden = !has;
+}
+function refreshEnvPreview() {
+  applyTheme();
+  const p = $('#envPrev');
+  p.style.background = cfg.bg; p.style.color = isDark(cfg.bg) ? '#fff' : '#0f172a';
+  $('#envName').textContent = cfg.company;
+  $('#envTimer').textContent = fmt(duration());
+  $('#envTimer').style.background = isDark(cfg.bg) ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.65)';
+  $('#stName').textContent = cfg.company;
+  if (S.state === 'ready' || S.state === 'idle') paintTimer(duration());
+}
+const duration = () => Math.max(1, Math.round((Number(cfg.minutes) || 7) * 60));
+const qaSeconds = () => Math.max(0, Math.round((Number(cfg.qaMinutes) || 0) * 60));
+const phaseDuration = () => (S.phase === 'pres' ? duration() : qaSeconds());
+
+function renderGroups() {
+  const box = $('#groups');
+  if (!cfg.groups.length) { box.innerHTML = '<div class="empty">Todavía no hay grupos. Agregá el primero.</div>'; return; }
+  box.innerHTML = sortedGroups().map(g => `
+    <div class="grow" data-id="${g.id}">
+      <input type="number" class="g-num" min="1" value="${esc(g.number)}" aria-label="Número de grupo" title="N° de grupo">
+      <input type="text" class="g-name" placeholder="Nombre del grupo" value="${esc(g.name)}">
+      <label class="btn small">📎 ${g.fileName ? 'Cambiar' : 'Adjuntar'}<input type="file" class="g-file" accept=".pdf,application/pdf,image/*,.ppt,.pptx" multiple hidden></label>
+      <span class="gi ${g.fileName ? 'ok' : ''}">${g.fileName ? '✓ ' + esc(g.fileName) + (g.pages ? ' · ' + g.pages + ' diap.' : '') : 'Sin presentación'}</span>
+      <button class="btn small g-vid" title="Videos del grupo (hasta 3)">🎞 Videos (${(g.videos || []).length}/3)</button>
+      <button class="icon g-del" title="Quitar grupo" aria-label="Quitar grupo">🗑</button>
+    </div>`).join('');
+}
+function renderSwatches() {
+  $('#swatches').innerHTML = SWATCHES.map(c => `<button class="sw" style="background:${c}" data-c="${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+}
+
+async function attachFiles(gid, fileList) {
+  const files = [...fileList], g = cfg.groups.find(x => x.id === gid); if (!g || !files.length) return;
+  if (files.some(f => /\.(pptx?|odp|key)$/i.test(f.name))) {
+    toast('Los archivos de PowerPoint no se pueden mostrar directamente. Exportalo a PDF (Archivo → Exportar → PDF) y adjuntá el PDF.', 'warn', 9000); return;
+  }
+  const pdf = files.find(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+  const chosen = pdf ? [pdf] : files.filter(f => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (!chosen.length) { toast('Formato no admitido. Usá un PDF o imágenes.', 'warn'); return; }
+  const row = $(`.grow[data-id="${gid}"] .gi`); if (row) { row.className = 'gi'; row.textContent = 'Procesando…'; }
+  slideCache.delete(gid);
+  await Store.put('g-' + gid, { files: chosen.map(f => ({ file: f, name: f.name, type: f.type })) });
+  g.fileName = pdf ? pdf.name : `${chosen.length} imagen${chosen.length > 1 ? 'es' : ''}`;
+  g.pages = 0;
+  try { const s = await loadSlides(gid); g.pages = s.length; }
+  catch (e) { toast('No se pudo leer el archivo: ' + e.message, 'err'); g.fileName = ''; await Store.del('g-' + gid); }
+  save(); renderGroups(); refreshSelect();
+}
+
+function bindSetup() {
+  // Entorno
+  $('#company').value = cfg.company;
+  $('#company').oninput = e => { cfg.company = e.target.value; save(); refreshEnvPreview(); };
+  $('#qaMinutes').value = cfg.qaMinutes;
+  $('#qaMinutes').oninput = e => { const v = parseFloat(e.target.value); if (v >= 0) { cfg.qaMinutes = v; save(); } };
+  $('#minutes').value = cfg.minutes;
+  $('#minutes').oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { cfg.minutes = v; save(); refreshEnvPreview(); } };
+  const setBg = c => { cfg.bg = c; $('#bgColor').value = c; $('#bgHex').value = c; save(); refreshEnvPreview(); };
+  $('#bgColor').value = cfg.bg; $('#bgHex').value = cfg.bg;
+  $('#bgColor').oninput = e => setBg(e.target.value);
+  $('#bgHex').oninput = e => { let v = e.target.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) { cfg.bg = v; if (v.length === 7) $('#bgColor').value = v; save(); refreshEnvPreview(); } };
+  renderSwatches();
+  $('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (b) setBg(b.dataset.c); };
+  $('#logoFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!f.type.startsWith('image/')) { toast('El logo tiene que ser una imagen.', 'warn'); return; }
+    await Store.put('logo', { file: f, name: f.name, type: f.type });
+    cfg.hasLogo = true; save(); refreshLogo();
+  };
+  $('#logoDel').onclick = async () => { await Store.del('logo'); cfg.hasLogo = false; save(); refreshLogo(); };
+
+  // Grupos
+  $('#addGroup').onclick = () => {
+    const next = cfg.groups.reduce((m, g) => Math.max(m, Number(g.number) || 0), 0) + 1;
+    cfg.groups.push({ id: uid(), number: next, name: '', fileName: '', pages: 0, videos: [] });
+    save(); renderGroups(); refreshSelect();
+    const rows = $$('.grow'); const last = rows.find(r => r.querySelector('.g-num').value == next); if (last) last.querySelector('.g-name').focus();
+  };
+  const gbox = $('#groups');
+  gbox.addEventListener('input', e => {
+    const row = e.target.closest('.grow'); if (!row) return;
+    const g = cfg.groups.find(x => x.id === row.dataset.id); if (!g) return;
+    if (e.target.classList.contains('g-name')) g.name = e.target.value;
+    if (e.target.classList.contains('g-num')) g.number = parseInt(e.target.value) || 0;
+    save(); refreshSelect();
+  });
+  gbox.addEventListener('change', e => {
+    const row = e.target.closest('.grow'); if (!row) return;
+    if (e.target.classList.contains('g-num')) renderGroups();
+    if (e.target.classList.contains('g-file')) attachFiles(row.dataset.id, e.target.files);
+  });
+  gbox.addEventListener('click', e => { const b = e.target.closest('.g-vid'); if (b) openVideosModal(b.closest('.grow').dataset.id); });
+  gbox.addEventListener('click', async e => {
+    const del = e.target.closest('.g-del'); if (!del) return;
+    const id = del.closest('.grow').dataset.id, g = cfg.groups.find(x => x.id === id);
+    if (!confirm(`¿Quitar ${groupLabel(g)}?`)) return;
+    cfg.groups = cfg.groups.filter(x => x.id !== id); delete cfg.results[id]; delete cfg.transcripts[id];
+    slideCache.delete(id); await Store.del('g-' + id); await Store.del('audio-' + id); await Store.del('rvid-' + id); await Store.del('vid-' + id);
+    if (S.gid === id) { S.gid = null; setState('idle'); }
+    save(); renderGroups(); refreshSelect(); renderResultsSetup();
+  });
+
+  // Criterio de evaluación
+  {
+    const A = cfg.ai, std = () => profText('estandar');
+    $('#fairText').textContent = FAIRNESS;
+    const evalUI = () => {
+      const custom = A.evalProfile === 'custom', lock = A.profileLock, ta = $('#evalText');
+      $('#evalProfile').value = A.evalProfile; $('#evalProfile').disabled = lock;
+      $('#fairness').checked = A.fairness; $('#fairness').disabled = lock; $('#profileLock').checked = lock;
+      ta.readOnly = !custom || lock;
+      ta.value = custom ? A.evalCustom : profText(A.evalProfile);
+      $('#evalFileName').textContent = custom && A.evalFile ? '✓ Archivo: ' + A.evalFile : '';
+      $('#evalBack').hidden = !custom; $('#evalBack').disabled = lock;
+      $('#evalFileBtn').style.opacity = lock ? .5 : 1; $('#evalFile').disabled = lock;
+      $('#evalDesc').textContent = lock ? 'Criterio bloqueado: ' + profileName() + '. Desbloquealo para cambiarlo.'
+        : custom ? (A.evalFile ? 'Se usa el texto de tu archivo, igual para todos los grupos. Podés retocarlo acá abajo; los cambios se aplican desde la próxima devolución.' : 'Escribí tu propio criterio y el formato de la devolución, o cargá un archivo de texto. Podés usar {{GRUPO_NUM}} y {{GRUPO_NOMBRE}}.')
+        : PROFILES[A.evalProfile].desc;
+    };
+    evalUI();
+    $('#evalProfile').onchange = e => {
+      A.evalProfile = e.target.value;
+      if (A.evalProfile === 'custom' && !A.evalCustom.trim()) { A.evalCustom = std(); A.evalFile = ''; }
+      save(); evalUI();
+    };
+    $('#evalText').oninput = e => { if (A.evalProfile === 'custom' && !A.profileLock) { A.evalCustom = e.target.value; save(); } };
+    $('#evalFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      if (f.size > 200000) { toast('El archivo es demasiado grande (máx. 200 KB). Usá un archivo de texto con las instrucciones.', 'warn', 9000); return; }
+      if (/\.(docx?|pdf|odt|rtf)$/i.test(f.name)) { toast('Por ahora se aceptan archivos de texto (.txt o .md). Desde Word, usá Guardar como → Texto sin formato (.txt).', 'warn', 9000); return; }
+      const buf = await f.arrayBuffer(); let text;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch (err) { text = new TextDecoder('windows-1252').decode(buf); }   // .txt guardados en ANSI (Bloc de notas antiguo)
+      text = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+      if (text.length < 20) { toast('El archivo está vacío o es demasiado corto para ser un criterio.', 'warn'); return; }
+      A.evalProfile = 'custom'; A.evalCustom = text; A.evalFile = f.name; save(); evalUI();
+      toast(`Criterio cargado desde «${f.name}» (${text.length.toLocaleString('es-AR')} caracteres). Se aplicará igual a todos los grupos.`, 'ok', 7000);
+    };
+    $('#evalTemplate').onclick = () => download('criterio-de-evaluacion-ejemplo.txt', std());
+    $('#evalBack').onclick = () => { if (!confirm('¿Volver al criterio Estándar? Se conserva tu texto por si querés recuperarlo.')) return; A.evalProfile = 'estandar'; save(); evalUI(); };
+    $('#fairness').onchange = e => { A.fairness = e.target.checked; save(); };
+    $('#profileLock').onchange = e => {
+      if (!e.target.checked && !confirm('¿Desbloquear el criterio? Si lo cambiás en medio del evento, los grupos siguientes se evaluarían distinto a los anteriores.')) { e.target.checked = true; return; }
+      A.profileLock = e.target.checked; save(); evalUI();
+    };
+  }
+
+  // Rol y contexto
+  {
+    const A = cfg.ai, PRE = { estacionalidad: [DEFAULT_ROLE, DEFAULT_CONTEXT], general: [GENERAL_ROLE, GENERAL_CONTEXT] };
+    const setTitle = () => { const t = (cfg.eventTitle || '').trim(); $('#evTitle').textContent = (t ? t + ' · ' : '') + 'Presentaciones'; document.title = (t ? t + ' – ' : '') + 'Presentaciones'; };
+    $('#eventTitle').value = cfg.eventTitle || ''; setTitle();
+    $('#roleText').value = A.role || DEFAULT_ROLE; $('#ctxText').value = A.context || DEFAULT_CONTEXT; $('#preset').value = A.preset || 'propio';
+    $('#eventTitle').oninput = e => { cfg.eventTitle = e.target.value; setTitle(); save(); };
+    $('#roleText').oninput = e => { A.role = e.target.value; A.preset = 'propio'; $('#preset').value = 'propio'; save(); };
+    $('#ctxText').oninput = e => { A.context = e.target.value; A.preset = 'propio'; $('#preset').value = 'propio'; save(); };
+    $('#preset').onchange = e => {
+      const k = e.target.value; if (!PRE[k]) { e.target.value = A.preset || 'propio'; return; }
+      if (A.preset === 'propio' && !confirm('Esto reemplaza el rol y el contexto que escribiste por la plantilla. ¿Seguir?')) { e.target.value = 'propio'; return; }
+      A.preset = k; A.role = PRE[k][0]; A.context = PRE[k][1]; $('#roleText').value = A.role; $('#ctxText').value = A.context;
+      if (k === 'general' && !A.profileLock && A.evalProfile !== 'custom') { A.evalProfile = 'general'; $('#evalProfile').value = 'general'; $('#evalProfile').dispatchEvent(new Event('change')); }
+      if (k === 'estacionalidad' && !A.profileLock && A.evalProfile === 'general') { A.evalProfile = 'estandar'; $('#evalProfile').value = 'estandar'; $('#evalProfile').dispatchEvent(new Event('change')); }
+      save();
+      toast(k === 'general' ? 'Plantilla General cargada. Completá el tema donde dice [COMPLETÁ ACÁ].' : 'Plantilla del desafío de estacionalidad cargada.', 'ok', 7000);
+    };
+  }
+
+  // IA
+  const A = cfg.ai;
+  $('#provider').value = A.provider; $('#lang').value = A.lang; $('#apiKey').value = A.key; $('#model').value = A.model;
+  $('#sendSlides').checked = A.sendSlides; $('#backup').checked = A.backup; $('#audioMode').checked = A.audioMode; $('#videoMode').checked = A.videoMode; $('#tProv').value = A.tProv; $('#tKey').value = A.tKey; $('#prompt').value = A.prompt;
+  $('#endVoice').checked = A.endVoice; $('#readAloud').checked = A.readAloud; $('#announce').checked = A.announce; $('#autoDl').checked = A.autoDl; $('#promptLive').value = A.promptLive; $('#closing').value = A.closing;
+  const provUI = () => {
+    const auto = ['anthropic', 'openai', 'gemini'].includes(A.provider);
+    $('#keyRow').hidden = !auto; $('#modelRow').hidden = !auto; $('#testAI').hidden = !auto;
+    $('#sendSlides').closest('label').hidden = !auto;
+    $('#audioMode').closest('label').hidden = !(auto || A.provider === 'manual');
+    $('#tRow').hidden = !(A.audioMode && (auto || A.provider === 'manual'));
+    $('#tKeyRow').hidden = A.tProv === 'auto';
+    $('#videoMode').closest('label').hidden = !(A.audioMode && (A.provider === 'gemini' || A.tProv === 'gemini'));
+    $('#announce').closest('label').hidden = A.provider !== 'live';
+    $('#model').placeholder = DEFAULT_MODELS[A.provider] || '';
+    $('#provNote').textContent = A.provider === 'live'
+      ? 'Modo A: abrí tu IA en modo voz (otra pestaña, o un celular junto al micrófono o parlante) con el prompt de inicio y la presentación adjunta. La IA escucha la exposición en vivo; esta página maneja el tiempo y las diapositivas, anuncia inicio y fin por parlante y arma la transcripción de respaldo para adjuntársela al final.'
+      : A.provider === 'gemweb'
+        ? 'Gemini sin API: la página graba el video con audio de cada grupo y, al terminar, deja todo listo: descarga el video, la presentación y el mensaje con los criterios, y abre Gemini. Vos los adjuntás y enviás (30 segundos), y pegás la respuesta acá para mostrarla y guardarla. Google no permite que una página suba archivos sola a Gemini sin la API.'
+      : A.provider === 'manual'
+        ? 'Modo manual: al terminar, la página arma el mensaje completo (con la transcripción) para que lo pegues en Claude, ChatGPT, Gemini o la IA que uses con tu cuenta.'
+        : 'Automático: al terminar (por tiempo, con el botón o diciendo "fin de la presentación"), la página le envía a la IA la transcripción y las diapositivas y muestra la devolución sola, sin que nadie toque nada. La IA no necesita estar abierta. Hace falta una clave de API (se genera aparte de la suscripción de chat) y se guarda solo en este navegador. Si el nombre del modelo cambió, editalo arriba.';
+  };
+  $('#endVoice').onchange = e => { A.endVoice = e.target.checked; save(); };
+  $('#readAloud').onchange = e => { A.readAloud = e.target.checked; save(); };
+  $('#announce').onchange = e => { A.announce = e.target.checked; save(); };
+  $('#autoDl').onchange = e => { A.autoDl = e.target.checked; save(); };
+  $('#promptLive').oninput = e => { A.promptLive = e.target.value; save(); };
+  $('#closing').oninput = e => { A.closing = e.target.value; save(); };
+  $('#promptLiveReset').onclick = () => { if (confirm('¿Restaurar el prompt de inicio original?')) { A.promptLive = DEFAULT_PROMPT_LIVE; $('#promptLive').value = DEFAULT_PROMPT_LIVE; save(); } };
+  $('#closingReset').onclick = () => { if (confirm('¿Restaurar el mensaje de cierre original?')) { A.closing = DEFAULT_CLOSING; $('#closing').value = DEFAULT_CLOSING; save(); } };
+  $('#promptLiveCopy').onclick = async () => toast((await copyText(A.promptLive)) ? 'Prompt copiado.' : 'No se pudo copiar.', 'ok');
+  provUI();
+  $('#provider').onchange = e => { A.provider = e.target.value; provUI(); save(); };
+  $('#lang').onchange = e => { A.lang = e.target.value; save(); };
+  $('#apiKey').oninput = e => { A.key = e.target.value; save(); };
+  $('#model').oninput = e => { A.model = e.target.value; save(); };
+  $('#sendSlides').onchange = e => { A.sendSlides = e.target.checked; save(); };
+  $('#backup').onchange = e => { A.backup = e.target.checked; save(); };
+  $('#videoMode').onchange = e => { A.videoMode = e.target.checked; save(); };
+  $('#audioMode').onchange = e => { A.audioMode = e.target.checked; provUI(); save(); };
+  $('#tProv').onchange = e => { A.tProv = e.target.value; provUI(); save(); };
+  $('#tKey').oninput = e => { A.tKey = e.target.value; save(); };
+  $('#prompt').oninput = e => { A.prompt = e.target.value; save(); };
+  $('#promptReset').onclick = () => { if (confirm('¿Restaurar el prompt original?')) { A.prompt = DEFAULT_PROMPT; $('#prompt').value = DEFAULT_PROMPT; save(); } };
+  $('#promptCopy').onclick = async () => toast((await copyText(A.prompt)) ? 'Prompt copiado.' : 'No se pudo copiar.', 'ok');
+
+  // Pruebas
+  let testing = false;
+  $('#testMic').onclick = async () => {
+    const box = $('#testBox'), btn = $('#testMic');
+    if (testing) {
+      testing = false; btn.textContent = '🎤 Probar micrófono y transcripción';
+      await Cap.stop(); return;
+    }
+    box.hidden = false; box.innerHTML = 'Pidiendo permiso del micrófono…';
+    try {
+      await Cap.start({
+        lang: A.lang, backup: false,
+        onLevel: l => { const i = $('#testLvl'); if (i) i.style.width = Math.round(l * 100) + '%'; },
+        onUpdate: c => { const t = $('#testTxt'); if (t) t.textContent = (c.segments.map(s => s.text).join(' ') + ' ' + c.interim).trim() || '…'; },
+        onStatus: s => { if (s === 'unsupported') { const t = $('#testTxt'); if (t) t.textContent = 'Este navegador no tiene transcripción de voz. Usá Google Chrome o Microsoft Edge.'; } else toast(statusMsg(s), 'warn'); }
+      });
+      testing = true; btn.textContent = '■ Detener prueba';
+      box.innerHTML = 'Hablá un momento: <span class="meter"><i id="testLvl"></i></span><br><span id="testTxt">…</span>';
+    } catch (e) { box.textContent = 'No pude acceder al micrófono: ' + (e.message || e.name); }
+  };
+  $('#testAI').onclick = async () => {
+    const btn = $('#testAI'); btn.disabled = true;
+    try { const t = await callAI('Respondé solo con la palabra OK.', []); toast('Conexión correcta. La IA respondió: ' + t.slice(0, 60), 'ok'); }
+    catch (e) { toast('Falló la conexión: ' + e.message, 'err', 9000); }
+    btn.disabled = false;
+  };
+
+  $('#fileWarn').hidden = !INSECURE;
+  $('#fileWarnBtn').onclick = openMicHelp; $('#micHelpBtn').onclick = openMicHelp;
+  $('#btnInsecure').hidden = !INSECURE; $('#btnInsecure').onclick = openMicHelp;
+  $('#expBtn').onclick = exportAll;
+  $('#impFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importAll(f); };
+  $('#wipe').onclick = async () => {
+    if (!confirm('Esto borra grupos, archivos, logo, claves y devoluciones guardadas. ¿Seguro?')) return;
+    localStorage.removeItem('desafio.cfg');   // incluye transcripciones; el audio está en IndexedDB y se borra abajo
+    try { if (Store.db) Store.db.close(); indexedDB.deleteDatabase('desafio-pres'); } catch (e) {}
+    location.reload();
+  };
+}
+const INSECURE = location.protocol === 'file:' || !window.isSecureContext;
+const thisFileName = () => { try { return decodeURIComponent(location.pathname.split('/').pop()) || 'presentaciones-desafio.html'; } catch (e) { return 'presentaciones-desafio.html'; } };
+function launcherBat() {
+  const url = 'http://localhost:8765/' + encodeURI(thisFileName()).replace(/%/g, '%%');
+  return ['@echo off', 'cd /d "%~dp0"', 'set PY=', 'where py >nul 2>nul && set PY=py', 'if not defined PY where python >nul 2>nul && set PY=python',
+    'if not defined PY goto nopy', 'start "" "' + url + '"', 'echo Servidor local activo. Deja esta ventana abierta durante el evento.',
+    '%PY% -m http.server 8765 --bind 127.0.0.1', 'goto fin', ':nopy',
+    'echo No se encontro Python. Instalalo desde https://www.python.org/downloads/ y volve a abrir este archivo.', ':fin', 'pause', ''].join('\r\n');
+}
+function openMicHelp() {
+  const body = `<p>Chrome <b>no guarda el permiso del micrófono</b> para páginas abiertas como archivo (<code>file://</code>) y lo vuelve a pedir cada vez que se reinicia la transcripción. Cada pedido corta el audio y la IA recibe frases sueltas. Con una dirección <b>https</b> o <b>localhost</b> el permiso se concede una sola vez y queda guardado.</p>
+    <p><b>Opción 1 · Publicarla (la más simple, gratis, 2 minutos)</b></p>
+    <ol class="steps">
+      <li>Renombrá este archivo como <code>index.html</code>.</li>
+      <li>Entrá a <code>app.netlify.com/drop</code> y arrastrá el archivo. Te da una dirección <code>https://…</code>.</li>
+      <li>Abrila en Chrome, tocá <b>Permitir</b> una vez y listo. Los datos y la clave de API se guardan solo en tu navegador, no en el sitio.</li>
+      <li>Para llevar tu configuración ahí, usá <b>Exportar</b> acá e <b>Importar</b> allá (sección 6).</li>
+    </ol>
+    <p><b>Opción 2 · Servidor local en tu computadora</b></p>
+    <ol class="steps">
+      <li>Guardá este archivo en una carpeta y descargá el lanzador (botón de abajo) en <b>la misma carpeta</b>.</li>
+      <li>Hacé doble clic en el lanzador (necesita Python instalado). Abre la página en <code>http://localhost:8765</code>.</li>
+      <li>En Mac o Linux: en una terminal dentro de la carpeta, <code>python3 -m http.server 8765</code> y abrí <code>http://localhost:8765/${esc(thisFileName())}</code>.</li>
+    </ol>
+    <p class="note">Después de cualquiera de las dos, el navegador pide el permiso <b>una sola vez</b>; marcalo como permitido y no vuelve a preguntar. Si ya lo bloqueaste, tocá el candado de la barra de direcciones y cambiá Micrófono a Permitir.</p>`;
+  openModal('Micrófono sin permisos repetidos', body, [
+    { label: '⬇ Descargar lanzador para Windows (.bat)', cls: 'primary', onClick: () => download('iniciar-presentaciones.bat', launcherBat()) },
+    { label: '⬇ Exportar configuración', onClick: () => exportAll() }
+  ]);
+}
+const packFile = (file, name, type) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res({ name, type, data: r.result }); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+const unpackFile = async o => new File([await (await fetch(o.data)).blob()], o.name, { type: o.type });
+async function exportAll() {
+  try {
+    const files = {}, logo = await Store.get('logo');
+    if (logo && logo.file) files.logo = { one: await packFile(logo.file, logo.name, logo.type) };
+    for (const g of cfg.groups) {
+      const rec = await Store.get('g-' + g.id);
+      if (rec && rec.files) files['g-' + g.id] = { many: await Promise.all(rec.files.map(f => packFile(f.file, f.name, f.type))) };
+    }
+    const copy = JSON.parse(JSON.stringify(cfg)); copy.ai.key = ''; const hadVideos = copy.groups.some(g => (g.videos || []).length); copy.groups.forEach(g => { g.videos = []; });
+    download('configuracion-desafio.json', JSON.stringify({ v: 1, cfg: copy, files }), 'application/json');
+    toast('Configuración exportada (sin la clave de API' + (hadVideos ? ' ni los videos: volvé a adjuntarlos' : '') + ').', 'ok', hadVideos ? 9000 : 6000);
+  } catch (e) { toast('No se pudo exportar: ' + e.message, 'err', 9000); }
+}
+async function importAll(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !data.cfg || !Array.isArray(data.cfg.groups)) throw new Error('El archivo no parece una configuración exportada.');
+    if (!confirm('Esto reemplaza la configuración actual de este navegador. ¿Seguir?')) return;
+    for (const [k, v] of Object.entries(data.files || {})) {
+      if (v.one) await Store.put(k, { file: await unpackFile(v.one), name: v.one.name, type: v.one.type });
+      if (v.many) await Store.put(k, { files: await Promise.all(v.many.map(async o => ({ file: await unpackFile(o), name: o.name, type: o.type }))) });
+    }
+    const keep = cfg.ai.key;
+    data.cfg.ai = { ...data.cfg.ai, key: keep };
+    localStorage.setItem('desafio.cfg', JSON.stringify(data.cfg));
+    toast('Configuración importada. Recargando…', 'ok', 2500);
+    setTimeout(() => location.reload(), 900);
+  } catch (e) { toast('No se pudo importar: ' + e.message, 'err', 9000); }
+}
+/* ---------------- VIDEOS POR GRUPO (hasta 3) ---------------- */
+const MAX_VIDEOS = 3, MAX_VIDEO_BYTES = 700 * 1024 * 1024, FRAMES_PER_VIDEO = 4;
+const fmtMB = b => (b / 1048576).toFixed(b > 10485760 ? 0 : 1) + ' MB';
+function probeVideo(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), v = document.createElement('video');
+    const done = (ok, val) => { URL.revokeObjectURL(url); v.removeAttribute('src'); ok ? res(val) : rej(val); };
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => done(true, isFinite(v.duration) ? v.duration : 0);
+    v.onerror = () => done(false, new Error('formato no compatible'));
+    setTimeout(() => done(false, new Error('tiempo agotado')), 15000);
+    v.src = url;
+  });
+}
+async function addVideos(gid, fileList) {
+  const g = cfg.groups.find(x => x.id === gid); if (!g) return;
+  g.videos = g.videos || [];
+  const rec = (await Store.get('vid-' + gid)) || { files: [] };
+  const files = [...fileList].filter(f => f.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name));
+  if (!files.length) { toast('Elegí archivos de video (MP4 o WebM).', 'warn'); return; }
+  let added = 0;
+  for (const f of files) {
+    if (rec.files.length >= MAX_VIDEOS) { toast(`Máximo ${MAX_VIDEOS} videos por grupo.`, 'warn'); break; }
+    if (f.size > MAX_VIDEO_BYTES) { toast(`«${f.name}» pesa ${fmtMB(f.size)}: el máximo es 700 MB. Comprimilo o acortalo.`, 'warn', 9000); continue; }
+    let dur;
+    try { dur = await probeVideo(f); }
+    catch (e) { toast(`El navegador no puede reproducir «${f.name}» (${e.message}). Convertilo a MP4 (H.264) o WebM e intentá de nuevo.`, 'err', 10000); continue; }
+    rec.files.push({ file: f, name: f.name, type: f.type });
+    g.videos.push({ name: f.name, size: f.size, duration: dur });
+    added++;
+  }
+  if (added) {
+    const ok = await Store.put('vid-' + gid, rec);
+    if (!ok) toast('No hay espacio para guardar los videos de forma permanente: funcionarán solo mientras esta pestaña siga abierta.', 'warn', 10000);
+  }
+  save(); renderGroups(); refreshSelect();
+}
+async function removeVideo(gid, i) {
+  const g = cfg.groups.find(x => x.id === gid), rec = await Store.get('vid-' + gid);
+  if (!g || !rec) return;
+  rec.files.splice(i, 1); g.videos.splice(i, 1);
+  if (rec.files.length) await Store.put('vid-' + gid, rec); else await Store.del('vid-' + gid);
+  save(); renderGroups(); refreshSelect();
+}
+function openVideosModal(gid) {
+  const g = cfg.groups.find(x => x.id === gid); if (!g) return;
+  const draw = () => {
+    const vs = g.videos || [];
+    $('#mBody').innerHTML = `<p>Hasta ${MAX_VIDEOS} videos por grupo. Durante la presentación aparecen botones <b>🎞 Video 1, 2, 3</b> para reproducirlos en pantalla. Formatos que Chrome y Edge reproducen: <b>MP4 (H.264)</b> y <b>WebM</b>. Máximo 700 MB cada uno.</p>
+      ${vs.length ? vs.map((v, i) => `<div class="it" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><div><b>Video ${i + 1}</b> · ${esc(v.name)}<br><small class="note">${fmtMB(v.size)}${v.duration ? ' · ' + fmt(v.duration) : ''}</small></div><button class="btn small danger v-del" data-i="${i}">Quitar</button></div>`).join('') : '<p class="note">Todavía no hay videos.</p>'}
+      <div class="row mtop"><label class="btn primary" ${vs.length >= MAX_VIDEOS ? 'style="opacity:.5;pointer-events:none"' : ''}>➕ Agregar video<input type="file" id="vidFile" accept="video/*,.mp4,.webm,.mov,.m4v" multiple hidden></label>
+      <span class="note">${vs.length}/${MAX_VIDEOS}</span></div>
+      <p class="note mtop">La IA no ve los videos completos: recibe unos cuadros de cada uno que se haya reproducido y una marca en la transcripción de cuándo se pasó. Lo ideal es que el grupo cuente con sus palabras qué muestra cada video.</p>`;
+    $('#vidFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; await addVideos(gid, fs); draw(); };
+    $$('.v-del').forEach(b => b.onclick = async () => { await removeVideo(gid, +b.dataset.i); draw(); });
+  };
+  openModal('Videos · ' + groupLabel(g), '', []);
+  draw();
+}
+let vUrl = null;
+async function openVideo(i) {
+  if (!(S.state === 'ready' || S.state === 'running') || S.phase === 'qawait') return;
+  if (S.videoOpen >= 0) closeVideo(true);
+  const g = curGroup(), rec = g && await Store.get('vid-' + g.id);
+  if (!rec || !rec.files[i]) { toast('No se encontró el video. Volvé a adjuntarlo en Configuración.', 'err'); return; }
+  vUrl = URL.createObjectURL(rec.files[i].file);
+  const pl = $('#vPlayer'); pl.src = vUrl;
+  pl.onerror = () => toast('El navegador no pudo reproducir este video.', 'err', 8000);
+  $('#vTitle').textContent = `Video ${i + 1} · ${rec.files[i].name}`;
+  $('#videoLayer').hidden = false; S.videoOpen = i;
+  try { await pl.play(); } catch (e) { /* si el navegador bloquea el inicio automático, el usuario toca play */ }
+  if (S.state === 'running') {
+    const meta = (g.videos || [])[i] || {};
+    S.videosPlayed.set(i, { n: i + 1, name: rec.files[i].name, duration: meta.duration || 0, idx: i });
+    S.slideLog.push({ t: Math.round((Date.now() - S.startAt) / 1000), n: 0, ph: S.phase, txt: `(Se reproduce el Video ${i + 1}: «${rec.files[i].name}»)` });
+  }
+}
+function closeVideo(noRender) {
+  if (S.videoOpen < 0) return;
+  const pl = $('#vPlayer'); try { pl.pause(); } catch (e) {}
+  pl.removeAttribute('src'); pl.load();
+  if (vUrl) { URL.revokeObjectURL(vUrl); vUrl = null; }
+  $('#videoLayer').hidden = true;
+  if (S.state === 'running' && S.phase !== 'qawait') S.slideLog.push({ t: Math.round((Date.now() - S.startAt) / 1000), n: 0, ph: S.phase, txt: `(Se cierra el video; vuelve la diapositiva ${S.idx + 1})` });
+  S.videoOpen = -1;
+  if (!noRender) render();
+}
+async function extractFrames(file, label, n = FRAMES_PER_VIDEO) {
+  const url = URL.createObjectURL(file), v = document.createElement('video'), out = [];
+  v.muted = true; v.preload = 'auto'; v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('no se pudo leer')); setTimeout(() => rej(new Error('tiempo agotado')), 20000); });
+    const dur = v.duration; if (!isFinite(dur) || dur <= 0) return out;
+    for (let k = 0; k < n; k++) {
+      const t = dur * (k + 0.5) / n;
+      await new Promise(res => { const d = () => { v.removeEventListener('seeked', d); res(); }; v.addEventListener('seeked', d); v.currentTime = t; setTimeout(res, 6000); });
+      const sc = Math.min(1, 960 / (v.videoWidth || 960)), c = document.createElement('canvas');
+      c.width = Math.round((v.videoWidth || 960) * sc); c.height = Math.round((v.videoHeight || 540) * sc);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      out.push({ label: `${label} · cuadro a los ${fmt(t)}:`, data: c.toDataURL('image/jpeg', 0.8) });
+    }
+  } finally { URL.revokeObjectURL(url); }
+  return out;
+}
+function videoAddendum(vids, nFrames) {
+  if (!vids || !vids.length) return '';
+  const list = vids.map(v => `Video ${v.n} «${v.name}»${v.duration ? ' (' + fmt(v.duration) + ')' : ''}`).join('; ');
+  return `
+
+# VIDEOS
+Durante la presentación se reprodujeron videos: ${list}. En la transcripción aparecen marcados como "(Se reproduce el Video n…)" y "(Se cierra el video…)". ${nFrames ? 'Junto a las diapositivas te paso algunos cuadros de cada video, en orden, para que veas qué mostraba.' : 'No se dispone de imágenes de los videos.'} No tenés el audio de los videos: si sonaron por el parlante, parte de ese sonido puede aparecer mezclado en la transcripción. Evaluá lo que el grupo dijo y cómo integró cada video a su exposición; no inventes el contenido de los videos más allá de los cuadros y de lo que dijeron.`;
+}
+function statusMsg(s) {
+  return ({
+    denied: 'El navegador bloqueó la transcripción de voz. Revisá el permiso del micrófono.',
+    network: 'La transcripción de voz necesita internet y no pudo conectarse.',
+    nomic: 'No se detecta ningún micrófono.',
+    unsupported: 'Este navegador no tiene transcripción de voz. Usá Google Chrome o Microsoft Edge.'
+  })[s] || ('Aviso de voz: ' + s);
+}
+
+/* ---------- devoluciones guardadas ---------- */
+function resultsHtml() {
+  const items = sortedGroups().filter(g => cfg.results[g.id] || cfg.transcripts[g.id]);
+  if (!items.length) return '<div class="empty">Todavía no hay devoluciones ni transcripciones.</div>';
+  const pend = pendingGroups();
+  const banner = pend.length ? `<div class="note" style="color:#b45309;margin-bottom:10px"><b>⚠ ${pend.length === 1 ? '1 grupo sin devolución' : pend.length + ' grupos sin devolución'}:</b> ${pend.map(g => esc(groupLabel(g))).join(', ')}. <button class="btn small primary r-pend">Generar las pendientes</button></div>` : '';
+  return banner + items.map(g => {
+    const r = cfg.results[g.id], t = cfg.transcripts[g.id], at = (r || t).at;
+    return `<div class="it" data-id="${g.id}"><div><b>${esc(groupLabel(g))}</b><br><small>${new Date(at).toLocaleString('es-AR')}${r ? (r.profile ? ' · criterio: ' + esc(r.profile) : '') : ' · sin devolución todavía'}</small></div>
+      <div class="row">${r ? '<button class="btn small r-view">Ver devolución</button><button class="btn small r-dl">Descargar</button>' : ''}
+      ${t ? '<button class="btn small r-tr">Transcripción</button><button class="btn small r-au">Audio</button>' + (t.hasVideo ? '<button class="btn small r-vd">Video</button>' : '') : ''}
+      ${t ? `<button class="btn small ${r ? '' : 'primary'} r-gen">${r ? '🔁 Regenerar' : '🔁 Generar devolución'}</button>` : ''}</div></div>`;
+  }).join('') + (new Set(items.map(g => cfg.results[g.id] && cfg.results[g.id].profile).filter(Boolean)).size > 1 ? '<p class="note mtop" style="color:#b45309"><b>Atención:</b> hay devoluciones hechas con criterios distintos; no son del todo comparables entre sí.</p>' : '')
+    + '<div class="row mtop"><button class="btn small r-all">Descargar todo (.md)</button></div>';
+}
+function bindResults(box) {
+  box.onclick = async e => {
+    const it = e.target.closest('.it'); const id = it && it.dataset.id;
+    const g = id && cfg.groups.find(x => x.id === id);
+    if (e.target.closest('.r-pend')) { e.target.closest('.r-pend').disabled = true; for (const pg of pendingGroups()) await regenerate(pg.id); renderResultsSetup(); }
+    else if (e.target.closest('.r-gen')) { e.target.closest('.r-gen').disabled = true; await regenerate(id); renderResultsSetup(); }
+    else if (e.target.closest('.r-view')) showSavedResult(id);
+    else if (e.target.closest('.r-dl')) download(`devolucion-grupo-${g.number}.md`, cfg.results[id].text, 'text/markdown');
+    else if (e.target.closest('.r-tr')) download(`transcripcion-grupo-${g.number}.txt`, cfg.transcripts[id].text);
+    else if (e.target.closest('.r-vd')) { const v = await Store.get('rvid-' + id); if (v && v.blob) download(`video-grupo-${g.number}.${vidExt(v.blob)}`, v.blob); else toast('No hay video guardado para este grupo.', 'warn'); }
+    else if (e.target.closest('.r-au')) {
+      const a = await Store.get('audio-' + id);
+      if (a && a.blob) download(`audio-grupo-${g.number}.webm`, a.blob); else toast('No hay audio guardado para este grupo.', 'warn');
+    }
+    else if (e.target.closest('.r-all')) {
+      const txt = sortedGroups().filter(g => cfg.results[g.id] || cfg.transcripts[g.id]).map(g => {
+        const r = cfg.results[g.id], t = cfg.transcripts[g.id];
+        return `# ${groupLabel(g)}\n\n` + (r ? r.text + '\n\n' : '(sin devolución)\n\n') + (t ? '### Transcripción\n\n' + t.text : '');
+      }).join('\n\n---\n\n');
+      download('devoluciones-y-transcripciones.md', txt, 'text/markdown');
+    }
+  };
+}
+function renderResultsSetup() { const b = $('#resultsSetup'); b.innerHTML = resultsHtml(); bindResults(b); }
+async function regenerate(gid) {
+  const g = cfg.groups.find(x => x.id === gid); let t = cfg.transcripts[gid];
+  if (!g || !t) { toast('No hay transcripción guardada de este grupo.', 'warn'); return; }
+  if (cfg.results[gid] && !confirm('Este grupo ya tiene una devolución. ¿Generar otra y reemplazarla?')) return;
+  if (S.state === 'running') { toast('Hay una presentación en curso. Esperá a que termine.', 'warn'); return; }
+  const auto = ['anthropic', 'openai', 'gemini'].includes(cfg.ai.provider) && cfg.ai.key.trim();
+  let slides = [];
+  try { slides = await loadSlides(gid); } catch (e) { toast('No se pudo leer la presentación (' + e.message + '). Sigo solo con la transcripción.', 'warn', 8000); }
+  const useSlides = cfg.ai.sendSlides ? slides.map((d, i) => ({ label: `Diapositiva ${i + 1}:`, data: d })) : [];
+  const qa = t.qaUsed > 0 ? { boundary: 0, minutes: cfg.qaMinutes, used: t.qaUsed } : null;
+  const used = t.used || 0;
+  const aud = await Store.get('audio-' + gid), eng = audioEngine();
+  const rv = t.hasVideo ? await Store.get('rvid-' + gid) : null;
+  if (aud && aud.blob && (cfg.ai.audioMode || t.fromAudio) && t.src !== 'audio' && t.src !== 'video' && cfg.ai.provider !== 'gemweb') {
+    if (!eng) { if (t.fromAudio) { toast('Para transcribir el audio recuperado hace falta una clave de Gemini u OpenAI (Configuración → Inteligencia artificial).', 'err', 9000); return; } }
+    else {
+      try {
+        toast('La IA está escuchando el audio de ' + groupLabel(g) + '…', 'ok', 5000);
+        const L = await listen(aud.blob, rv && rv.blob, eng, t.offset || 0);
+        if (!L.segs) throw new Error(L.err || 'sin resultado');
+        const segs = L.segs, m = t.meta;
+        const text = (m ? buildTranscript(segs, m.slideLog, m.hasSlides, m.qa)
+          : buildTranscript(segs, [], false, null)) + obsBlock(L.obs) + (m || t.fromAudio ? '' : '\n\n== TRANSCRIPCIÓN EN VIVO DEL NAVEGADOR (secundaria; incluye marcas de diapositivas) ==\n' + t.text);
+        t = cfg.transcripts[gid] = { ...t, text, src: L.src, live: t.fromAudio ? '' : (t.live || t.text), at: Date.now() }; save();
+      } catch (e) { toast('No pude transcribir el audio (' + e.message + '). Sigo con la transcripción guardada.', 'warn', 9000); }
+    }
+  }
+  const prompt = buildPrompt(g, t.text, used, useSlides.length, qa, [], 0);
+  const ctx = { gid, g, prompt, transcript: t.text, audio: aud && aud.blob, slideCount: slides.length, used, qa, vids: [], useSlides, runId: ++S.runId, regen: true, video: rv && rv.blob };
+  if (auto) { toast('Generando la devolución de ' + groupLabel(g) + '…', 'ok', 4000); await runAI(ctx); }
+  else openManualModal(ctx, 'Generá la devolución con tu IA: ');
+}
+function showSavedResult(id) {
+  const g = cfg.groups.find(x => x.id === id), r = cfg.results[id]; if (!g || !r) return;
+  openResultModal(g, r);
+}
+
+/* =====================================================================
+   VISTA DE PRESENTACIÓN
+   ===================================================================== */
+const S = {
+  state: 'idle', gid: null, slides: [], idx: 0, loadToken: 0, runId: 0,
+  phase: 'pres', videoOpen: -1, videosPlayed: new Map(), presUsed: 0, qaBoundary: 0, voiceHit: false, stopArmed: 0,
+  startAt: 0, endAt: 0, timer: null, slideLog: [], capturing: false, starting: false, pausing: false, skipArmed: 0, last: null, showLive: false, reopen: null
+};
+const curGroup = () => cfg.groups.find(g => g.id === S.gid);
+
+function refreshSelect() {
+  const sel = $('#groupSel'), keep = S.gid;
+  sel.innerHTML = '<option value="">— Elegir grupo —</option>' + sortedGroups().map(g =>
+    `<option value="${g.id}">${esc(groupLabel(g))}${cfg.results[g.id] ? ' ✔' : ''}${g.fileName ? '' : ' (sin archivo)'}</option>`).join('');
+  sel.value = cfg.groups.some(g => g.id === keep) ? keep : '';
+}
+function setState(s) { S.state = s; render(); }
+
+function paintTimer(rem) {
+  rem = Math.max(0, rem);
+  const el = $('#timer'), run = S.state === 'running' && S.phase !== 'qawait';
+  el.textContent = fmt(rem);
+  el.classList.toggle('warn', run && rem <= 60 && rem > 30);
+  el.classList.toggle('danger', run && rem <= 30);
+  $('#progBar').style.width = (S.state === 'finished' ? 0 : Math.max(0, Math.min(100, rem / phaseDuration() * 100))) + '%';
+}
+function paintSlideCount() {
+  $('#slideCount').textContent = S.slides.length ? `${S.idx + 1} / ${S.slides.length}` : '–';
+  const show = (S.state === 'ready' || S.state === 'running') && S.slides.length > 1;
+  $('#btnPrev').disabled = !show || S.idx === 0;
+  $('#btnNext').disabled = !show || S.idx >= S.slides.length - 1;
+}
+function render() {
+  const st = S.state, g = curGroup();
+  $('#glabel').textContent = g ? groupLabel(g) : '';
+  const wait = st === 'running' && S.phase === 'qawait';
+  $('#gphase').hidden = !(st === 'running' && S.phase !== 'pres');
+  $('#gphase').textContent = wait ? 'PREGUNTAS · EN PAUSA' : 'RONDA DE PREGUNTAS';
+  const vids = (g && g.videos) || [], showV = (st === 'ready' || st === 'running') && !wait && vids.length > 0;
+  $('#vidBtns').hidden = !showV;
+  if (showV) $('#vidBtns').innerHTML = vids.map((v, i) => `<button class="sbtn vb" data-i="${i}" title="${esc(v.name)}">🎞 Video ${i + 1}</button>`).join('');
+  else if (S.videoOpen >= 0) closeVideo(true);
+  $('#pauseBanner').hidden = !wait; $('#btnSkipQA').hidden = !wait; $('#pauseInd').hidden = !wait;
+  $('#stPlaceholder').hidden = !(st === 'idle' || st === 'loading');
+  $('#phSpin').hidden = st !== 'loading';
+  $('#phText').textContent = st === 'loading' ? 'Cargando presentación…' : 'Elegí un grupo en el desplegable de abajo para comenzar';
+  $('#stSlide').hidden = !(st === 'ready' || st === 'running');
+  $('#stThanks').hidden = st !== 'finished';
+  if (st === 'ready' || st === 'running') {
+    const has = S.slides.length > 0, img = $('#slideImg');
+    img.hidden = !has; $('#noSlides').hidden = has;
+    if (has) { const k = S.gid + ':' + S.idx; if (img.dataset.k !== k) { img.src = S.slides[S.idx]; img.dataset.k = k; } }
+  }
+  if (st === 'finished') $('#tyGroup').textContent = g ? groupLabel(g) : '';
+  // botón principal
+  const b = $('#btnMain');
+  $('#btnPrep').hidden = !(cfg.ai.provider === 'live' && st === 'ready');
+  if (st === 'ready') { b.textContent = S.starting ? 'Anunciando…' : '▶ Iniciar presentación'; b.className = 'sbtn main go'; b.disabled = !!S.starting; }
+  else if (wait) { b.textContent = S.pausing ? 'Pausando…' : '▶ Iniciar ronda de preguntas'; b.className = 'sbtn main go'; b.disabled = !!S.pausing; }
+  else if (st === 'running') { b.textContent = S.phase === 'qa' ? '■ Terminar preguntas' : (qaSeconds() > 0 ? '■ Terminar presentación' : '■ Finalizar ahora'); b.className = 'sbtn main stop'; b.disabled = false; }
+  else if (st === 'finished') { b.textContent = '↺ Volver a preparar'; b.className = 'sbtn main'; b.disabled = S.capturing; }
+  else { b.textContent = '▶ Iniciar presentación'; b.className = 'sbtn main go'; b.disabled = true; }
+  $('#groupSel').disabled = st === 'running' || S.capturing;
+  $('#recInd').hidden = !(st === 'running' && !wait);
+  $('#liveBox').hidden = !(S.showLive && st === 'running' && !wait);
+  $('#btnLive').hidden = st !== 'running';
+  if (wait) paintTimer(qaSeconds());
+  else if (st === 'running') paintTimer(Math.ceil((S.endAt - Date.now()) / 1000));
+  else paintTimer(st === 'finished' ? 0 : duration());
+  paintSlideCount();
+}
+
+async function selectGroup(gid) {
+  if (S.state === 'running' || S.capturing) return;
+  closeVideo(true);
+  S.gid = gid || null; S.idx = 0; S.slides = []; $('#slideImg').dataset.k = '';
+  if (!gid) { setState('idle'); return; }
+  setState('loading');
+  const token = ++S.loadToken;
+  try { const s = await loadSlides(gid); if (token !== S.loadToken) return; S.slides = s; }
+  catch (e) { if (token !== S.loadToken) return; toast(e.message, 'err', 9000); S.slides = []; }
+  setState('ready');
+}
+function go(delta) {
+  if (!(S.state === 'ready' || S.state === 'running') || !S.slides.length) return;
+  const n = Math.max(0, Math.min(S.slides.length - 1, S.idx + delta));
+  if (n === S.idx) return;
+  S.idx = n;
+  if (S.state === 'running' && S.phase !== 'qawait') S.slideLog.push({ t: Math.round((Date.now() - S.startAt) / 1000), n: n + 1, ph: S.phase });
+  render();
+}
+
+function setLevel(l) { const i = $('#lvl'); if (i) i.style.width = Math.round(l * 100) + '%'; }
+function updateLive(c) {
+  const t = (c.segments.slice(-3).map(s => s.text).join(' ') + ' ' + c.interim).trim();
+  $('#liveBox').textContent = t.length > 260 ? '…' + t.slice(-260) : (t || '…');
+}
+let micWarned = {};
+function micStatus(s) { if (!micWarned[s]) { micWarned[s] = true; toast(statusMsg(s), 'warn', 9000); } }
+
+async function startPresentation() {
+  if (S.state !== 'ready') return;
+  if (!SR && !confirm('Este navegador no tiene transcripción de voz (usá Chrome o Edge). La IA solo podría evaluar las diapositivas. ¿Iniciar igual?')) return;
+  if (!S.slides.length && !confirm('Este grupo no tiene presentación adjunta. ¿Iniciar igual?')) return;
+  const autoMode = ['anthropic', 'openai', 'gemini'].includes(cfg.ai.provider);
+  if (autoMode && !cfg.ai.key.trim()) { toast('Falta la clave de API de la IA. Cargala en Configuración → Inteligencia artificial.', 'err', 9000); return; }
+  if (autoMode) {
+    S.starting = true; render();
+    let pf; try { pf = await preflight(); } finally { S.starting = false; render(); }
+    if (!pf.ok && !confirm('Antes de empezar, detecté problemas:\n\n- ' + pf.probs.join('\n- ') + '\n\nSi empezás igual, la presentación se graba y se guarda, pero la devolución puede no generarse sola (después la generás desde Devoluciones guardadas). ¿Empezar igual?')) return;
+  }
+  micWarned = {};
+  if (INSECURE && !S.insecureWarned) { S.insecureWarned = true; toast('La página está abierta como archivo: Chrome puede pedir permiso del micrófono varias veces y cortar la transcripción. Tocá "⚠ Micrófono" para ver cómo evitarlo.', 'warn', 10000); }
+  const g0 = curGroup();
+  if (cfg.ai.provider === 'live' && cfg.ai.announce && g0) {   // la IA escucha por su micrófono: le avisamos quién empieza
+    S.starting = true; render();
+    await sayAsync(`Comienza la presentación del grupo ${g0.number}${g0.name ? ', ' + g0.name : ''}.`);
+    await sleep(600);
+  }
+  try {
+    await Cap.start({ lang: cfg.ai.lang, backup: cfg.ai.backup || cfg.ai.audioMode || cfg.ai.provider === 'gemweb', video: !!(cfg.ai.provider === 'gemweb' || (cfg.ai.audioMode && cfg.ai.videoMode && (audioEngine() || {}).p === 'gemini')), onUpdate: updateLive, onLevel: setLevel, onStatus: micStatus, onFinal: checkEndPhrase });
+  } catch (e) {
+    S.starting = false; render();
+    toast('No pude acceder al micrófono (' + (e.message || e.name) + '). Revisá el permiso del navegador y probá de nuevo.', 'err', 9000); return;
+  }
+  S.starting = false;
+  S.idx = 0; $('#slideImg').dataset.k = '';
+  S.startAt = Date.now(); S.endAt = S.startAt + duration() * 1000; Cap.t0 = S.startAt;
+  S.slideLog = [{ t: 0, n: 1, ph: 'pres' }]; S.phase = 'pres'; S.voiceHit = false; S.videosPlayed = new Map(); closeVideo(true);
+  $('#liveBox').textContent = '…';
+  setState('running');
+  S.timer = setInterval(tick, 200); tick();
+}
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
+function checkEndPhrase(text) {
+  if (!cfg.ai.endVoice || S.state !== 'running' || S.phase === 'qawait' || S.voiceHit) return;
+  if (Date.now() - S.startAt < 5000) return;
+  const n = norm(text);
+  const hit = S.phase === 'qa' ? /fin de (la ronda de |las )?preguntas/.test(n) : n.includes('fin de la presentacion');
+  if (!hit) return;
+  S.voiceHit = true;
+  toast(S.phase === 'qa' ? 'Se detectó "fin de las preguntas": cerrando.' : 'Se detectó "fin de la presentación".', 'ok', 3000);
+  setTimeout(() => finish('voice'), 700);
+}
+async function announceOnAir(text) { Cap.ignore = true; await sayAsync(text); await sleep(900); Cap.ignore = false; }
+// Fin de la presentación: pausa REAL de la grabación hasta que alguien toque "Iniciar ronda de preguntas".
+async function enterQAWait() {
+  closeVideo(true);
+  clearInterval(S.timer); clearTimeout(S.stopArmed); S.stopArmed = 0;
+  S.presUsed = Math.min(duration(), Math.round((Date.now() - S.startAt) / 1000));
+  S.phase = 'qawait'; S.voiceHit = false; S.pausing = true;
+  render();
+  await Cap.pause();                    // silencia, cierra la transcripción de la presentación y pausa el respaldo de audio
+  S.qaBoundary = Cap.now();             // todo lo registrado hasta acá es de la presentación
+  S.pausing = false; render();
+  if (cfg.ai.provider === 'live' && cfg.ai.announce) sayAsync('Fin de la presentación. Cuando estén listos, comiencen la ronda de preguntas.');
+}
+function startQA() {
+  if (S.state !== 'running' || S.phase !== 'qawait' || S.pausing) return;
+  S.phase = 'qa'; S.voiceHit = false;
+  Cap.resume();                          // reactiva micrófono y transcripción
+  S.startAt = Date.now(); S.endAt = S.startAt + qaSeconds() * 1000;
+  S.slideLog.push({ t: 0, n: S.idx + 1, ph: 'qa' });
+  if (cfg.ai.provider === 'live' && cfg.ai.announce) announceOnAir('Comienza la ronda de preguntas.');
+  render();
+  S.timer = setInterval(tick, 200); tick();
+}
+function tick() {
+  const rem = Math.ceil((S.endAt - Date.now()) / 1000);
+  paintTimer(rem);
+  if (rem <= 0) finish('time');
+}
+
+function buildTranscript(segments, slideLog, hasSlides, qa) {
+  const mk = (segs, logs, none) => {
+    const ev = [
+      ...logs.filter(s => s.txt || hasSlides).map(s => ({ t: s.t, txt: s.txt || `(Diapositiva ${s.n} en pantalla)`, k: 0 })),
+      ...segs.map(s => ({ t: s.t, txt: s.text, k: 1 }))
+    ].sort((a, b) => a.t - b.t || a.k - b.k);
+    let out = ev.map(e => `[${fmt(e.t)}] ${e.txt}`).join('\n');
+    if (!segs.length) out += (out ? '\n' : '') + none;
+    return out;
+  };
+  const presLogs = slideLog.filter(l => l.ph !== 'qa');
+  if (!qa) return mk(segments, presLogs, '(No se captó voz transcribible durante la presentación.)');
+  const B = qa.boundary;   // el corte exacto es el momento de la pausa: nada se registra entre la presentación y el botón
+  const ps = segments.filter(s => s.t <= B);
+  const qs = segments.filter(s => s.t > B).map(s => ({ ...s, t: Math.max(0, s.t - qa.boundary) }));
+  return '== PRESENTACIÓN ==\n' + mk(ps, presLogs, '(No se captó voz transcribible durante la presentación.)')
+    + '\n\n== RONDA DE PREGUNTAS ==\n' + mk(qs, slideLog.filter(l => l.ph === 'qa'), '(No se captó ninguna pregunta ni respuesta transcribible.)');
+}
+function qaAddendum(qa) {
+  if (!qa) return '';
+  return `
+
+# RONDA DE PREGUNTAS (instrucciones adicionales; tienen prioridad sobre lo anterior)
+Después de la exposición hubo una ronda de preguntas de ${String(qa.minutes).replace('.', ',')} min (usaron ${fmt(qa.used)}). La transcripción tiene dos secciones, "PRESENTACIÓN" y "RONDA DE PREGUNTAS"; en la segunda, el tiempo [mm:ss] corre desde el inicio de las preguntas. En esa ronda se mezclan las voces de quienes preguntan (directivos, público) y de quienes responden, y no se distingue quién habla: interpretá por contexto.
+Hacé UNA sola devolución que cubra la presentación y las preguntas. Sumá un criterio adicional, "Respuesta a las preguntas" (claridad, profundidad, honestidad ante lo que no saben, coherencia con lo presentado, trabajo en equipo), con 10% de peso; los demás criterios pasan a pesar en conjunto 90% (multiplicá sus pesos por 0,9). En "Puntajes" agregá la línea "- Respuesta a las preguntas – x/10 – motivo breve". En "Lo mejor" y "Para mejorar" incluí al menos un punto sobre las preguntas. Podés llegar hasta 450 palabras. Si no se captó ninguna pregunta, decilo, no puntúes ese criterio y usá los pesos originales.`;
+}
+function evalBlocks() {
+  const A = cfg.ai; let crit, fmtT;
+  if (A.evalProfile === 'custom') { crit = (A.evalCustom || '').trim() || criteriaText(PROFILES.estandar.w); fmtT = ''; }
+  else { const P = PROFILES[A.evalProfile] || PROFILES.estandar; crit = criteriaText(P.w, P.defs); fmtT = P.fmt || FORMAT_TEXT; }
+  if (A.fairness) crit += '\n\n' + FAIRNESS;
+  return { crit, fmt: fmtT };
+}
+const roleText = () => ((cfg.ai.role || '').trim() || DEFAULT_ROLE);
+const ctxText = () => ((cfg.ai.context || '').trim() || DEFAULT_CONTEXT);
+const expandEval = tpl => { const b = evalBlocks(); return tpl.replace('{{ROL}}', () => roleText()).replace('{{CONTEXTO}}', () => ctxText()).replace('{{CRITERIOS}}', () => b.crit).replace('{{FORMATO}}', () => b.fmt); };
+const profileName = () => (cfg.ai.evalProfile === 'custom' ? 'Personalizado' + (cfg.ai.evalFile ? ' (' + cfg.ai.evalFile + ')' : '') : (PROFILES[cfg.ai.evalProfile] || PROFILES.estandar).name);
+function buildPrompt(g, transcript, usedSec, nSlides, qa, vids, nFrames) {
+  const vars = {
+    EMPRESA: cfg.company, GRUPO_NUM: g.number, GRUPO_NOMBRE: g.name || '(sin nombre)',
+    MINUTOS: String(cfg.minutes).replace('.', ','), USADO: fmt(usedSec),
+    DIAPOSITIVAS: nSlides ? `${nSlides} diapositivas, en orden` : 'no se adjuntaron diapositivas', TRANSCRIPCION: transcript
+  };
+  let p = expandEval(cfg.ai.prompt || DEFAULT_PROMPT);
+  if (!p.includes('{{TRANSCRIPCION}}')) p += '\n\n# TRANSCRIPCIÓN DE LA PRESENTACIÓN\n{{TRANSCRIPCION}}';
+  return p.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)) + qaAddendum(qa) + videoAddendum(vids, nFrames) + gemwebAddendum();
+}
+function gemwebAddendum() {
+  if (cfg.ai.provider !== 'gemweb') return '';
+  return `
+
+# MATERIAL ADJUNTO (instrucciones adicionales)
+Con este mensaje te adjunto el VIDEO de la exposición (con audio) y el archivo de la presentación. Mirá y escuchá el video completo: la transcripción de arriba la generó el navegador y puede estar fragmentada o incompleta, así que priorizá siempre lo que se oye en el video. Del video tomá también la presencia y comunicación del equipo (reparto de la palabra, contacto visual, gestos, si leen o improvisan) con peso bajo y el mismo criterio para todos los grupos; no juzgues a las personas más allá de eso. Si no podés abrir el video, decilo al principio y evaluá solo con la transcripción y la presentación.`;
+}
+
+function setThanks(kind, text) {
+  const ts = $('#tyStatus');
+  ts.innerHTML = (kind === 'wait' ? '<span class="spinner"></span>' : '') + `<span>${esc(text)}</span>`;
+  const bs = $('#btnShowResult');
+  bs.hidden = !(kind === 'done' || kind === 'manual' || kind === 'error');
+  bs.textContent = kind === 'done' ? '📝 Ver devolución' : kind === 'error' ? 'Ver opciones' : '🤖 Abrir cierre con la IA';
+}
+function buildClosing(g, transcript, usedSec, qa, vids, nFrames) {
+  const vars = { EMPRESA: cfg.company, GRUPO_NUM: g.number, GRUPO_NOMBRE: g.name || '(sin nombre)', MINUTOS: String(cfg.minutes).replace('.', ','), USADO: fmt(usedSec), TRANSCRIPCION: transcript };
+  let p = cfg.ai.closing || DEFAULT_CLOSING;
+  if (!p.includes('{{TRANSCRIPCION}}')) p += '\n\nTRANSCRIPCIÓN AUTOMÁTICA:\n{{TRANSCRIPCION}}';
+  return p.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)) + qaAddendum(qa) + videoAddendum(vids, nFrames);
+}
+function buildStartPrompt(g) {
+  const vars = { EMPRESA: cfg.company, GRUPO_NUM: g.number, GRUPO_NOMBRE: g.name || '(sin nombre)', MINUTOS: String(cfg.minutes).replace('.', ',') };
+  let p = expandEval(cfg.ai.promptLive || DEFAULT_PROMPT_LIVE).replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
+  if (qaSeconds() > 0) p += `
+
+# RONDA DE PREGUNTAS
+Después de la exposición habrá una ronda de preguntas de ${String(cfg.qaMinutes).replace('.', ',')} min. Seguí escuchando en silencio también durante la ronda, sin responder ni intervenir. Se va a anunciar "Comienza la ronda de preguntas" y, al final, "Fin de la ronda de preguntas". Tu devolución tiene que cubrir la presentación y las preguntas juntas.`;
+  return p;
+}
+
+async function finish(reason) {
+  if (S.state !== 'running') return;
+  if (S.pausing) return;
+  if (S.phase === 'pres' && qaSeconds() > 0) { enterQAWait(); return; }   // primero la pausa y la ronda de preguntas; la IA recibe todo junto al final
+  closeVideo(true);
+  clearInterval(S.timer); clearTimeout(S.stopArmed); S.stopArmed = 0;
+  const played = [...S.videosPlayed.values()];
+  const runId = ++S.runId, g = curGroup(), gid = S.gid, slides = S.slides, slideLog = S.slideLog.slice();
+  const inQA = S.phase === 'qa';
+  const used = (inQA || S.phase === 'qawait') ? S.presUsed : Math.min(duration(), Math.round((Date.now() - S.startAt) / 1000));
+  const qa = inQA ? { boundary: S.qaBoundary, minutes: cfg.qaMinutes, used: Math.min(qaSeconds(), Math.round((Date.now() - S.startAt) / 1000)) } : null;
+  S.capturing = true;
+  setState('finished');                       // cartel "Muchas gracias" + cierre de la presentación
+  setThanks('wait', 'Cerrando el micrófono…');
+  const cap = await Cap.stop();               // mutea y libera el micrófono
+  S.capturing = false; render();
+  let segs = cap.segments, src = 'navegador', hearErr = '', obs = '';
+  if (cap.videoError) toast('No pude usar la cámara (' + cap.videoError + '): se graba solo el audio. Revisá el permiso de cámara del navegador.', 'warn', 9000);
+  if (cfg.ai.audioMode && (cap.audio || cap.video) && cfg.ai.provider !== 'live' && cfg.ai.provider !== 'gemweb') {
+    const eng = audioEngine();
+    if (!eng) hearErr = 'La IA elegida no recibe audio y no hay clave de Gemini/OpenAI para escucharlo.';
+    else {
+      setThanks('wait', cap.video && eng.p === 'gemini' ? 'Gemini está viendo y escuchando la grabación…' : 'La IA está escuchando la grabación de audio…');
+      const L = await listen(cap.audio, cap.video, eng, (Cap.t0 - (Cap.recT0 || Cap.t0)) / 1000);
+      if (L.segs) { segs = L.segs; src = L.src; obs = L.obs; }
+      hearErr = L.err;
+      if (L.segs && L.src === 'audio' && cap.video && hearErr) toast(hearErr + 'Usé solo el audio.', 'warn', 9000);
+    }
+    if (hearErr && src === 'navegador') toast(hearErr + ' Uso la transcripción del navegador; la grabación queda guardada para reintentar.', 'warn', 12000);
+  }
+  const transcript = buildTranscript(segs, slideLog, slides.length > 0, qa) + obsBlock(obs);
+  const liveText = src === 'audio' ? buildTranscript(cap.segments, slideLog, slides.length > 0, qa) : '';
+  const autoMode = ['anthropic', 'openai', 'gemini'].includes(cfg.ai.provider);
+  let frames = [];
+  if (autoMode && cfg.ai.sendSlides && played.length) {   // cuadros de los videos que se reprodujeron
+    setThanks('wait', 'Preparando cuadros de los videos…');
+    const vrec = await Store.get('vid-' + gid);
+    for (const v of played) {
+      try { if (vrec && vrec.files[v.idx]) frames.push(...await extractFrames(vrec.files[v.idx].file, `Video ${v.n} «${v.name}»`)); }
+      catch (e) { console.warn('No se pudieron extraer cuadros del video', v.n, e); }
+    }
+  }
+  const useSlides = cfg.ai.sendSlides ? [...slides.map((d, i) => ({ label: `Diapositiva ${i + 1}:`, data: d })), ...frames] : [];
+  const nSlidesSent = cfg.ai.sendSlides ? slides.length : 0;
+  const prompt = buildPrompt(g, transcript, used, nSlidesSent, qa, played, frames.length);
+  const ctx = { gid, g, prompt, transcript, audio: cap.audio, video: cap.video, slideCount: slides.length, used, qa, vids: played };
+  S.last = ctx;
+  if (cap.error && cap.error !== 'unsupported') toast(statusMsg(cap.error), 'warn', 9000);
+
+  // Respaldo: la transcripción (y el audio) quedan guardados siempre, sea cual sea el modo
+  cfg.transcripts[gid] = { text: transcript, at: Date.now(), used, qaUsed: qa ? qa.used : 0, src, live: liveText, offset: (Cap.t0 - (Cap.recT0 || Cap.t0)) / 1000, hasVideo: !!cap.video,
+    meta: { slideLog, hasSlides: slides.length > 0, qa } };
+  if (cap.audio) await Store.put('audio-' + gid, { blob: cap.audio });
+  if (cap.video) await Store.put('rvid-' + gid, { blob: cap.video });
+  Store.del('recpart-' + gid);
+  save(); renderResultsSetup(); refreshSelect();
+  if (cfg.ai.autoDl) { try { download(`transcripcion-grupo-${g.number}.txt`, transcript); } catch (e) { console.warn(e); } }
+
+  const showHere = () => S.runId === runId && S.state === 'finished' && S.gid === gid;
+  if (cfg.ai.provider === 'live') {
+    setThanks('manual', 'Presentación finalizada. La transcripción de respaldo está lista para la IA.');
+    S.reopen = () => openLiveModal(ctx);
+    openLiveModal(ctx);
+    if (cfg.ai.announce) sayAsync(qa ? 'Fin de la ronda de preguntas.' : 'Fin de la presentación.');   // lo escucha la IA por su micrófono
+    return;
+  }
+  if (cfg.ai.provider === 'gemweb') {
+    setThanks('manual', 'Presentación grabada. Falta llevarla a Gemini (botón "Abrir cierre con la IA").');
+    S.reopen = () => openManualModal(ctx, '');
+    openManualModal(ctx, '');
+    return;
+  }
+  if (cfg.ai.provider === 'manual' || !cfg.ai.key.trim()) {
+    const why = cfg.ai.provider === 'manual' ? '' : 'Falta la clave de API, así que pasamos al modo manual. ';
+    setThanks('manual', 'Transcripción lista. Falta enviarla a la IA.');
+    S.reopen = () => openManualModal(ctx, why);
+    openManualModal(ctx, why);
+    return;
+  }
+  ctx.runId = runId; ctx.useSlides = useSlides;
+  await runAI(ctx);
+}
+
+// Envío automático a la IA: hasta 3 intentos; el resultado se muestra solo, sin intervención.
+async function runAI(ctx) {
+  const { g, gid, prompt, transcript, runId, useSlides } = ctx;
+  const showHere = () => ctx.regen || (S.runId === runId && S.state === 'finished' && S.gid === gid);
+  S.reopen = null;
+  let lastErr, max = 4;
+  for (let a = 1; a <= max; a++) {
+    if (showHere()) setThanks('wait', a === 1 ? 'La IA está analizando lo que escuchó y la presentación…' : `Reintentando con la IA (intento ${a} de ${max})…`);
+    try {
+      const text = await callAI(prompt, useSlides);
+      if (!text) throw new Error('La IA devolvió una respuesta vacía.');
+      cfg.results[gid] = { text, transcript, at: Date.now(), profile: profileName() }; save();
+      refreshSelect(); renderResultsSetup();
+      const rec = cfg.results[gid];
+      S.reopen = () => openResultModal(g, rec, ctx);
+      if (showHere()) { setThanks('done', 'Devolución lista'); S.reopen(); if (cfg.ai.readAloud) speak(rec.text); }
+      else toast(`La devolución del ${groupLabel(g)} ya está lista (botón "Devoluciones").`, 'ok', 9000);
+      return true;
+    } catch (e) {
+      console.error(e); lastErr = e;
+      if (!isBusy(e.message) && /api key|clave|401|403|credit|billing|quota|not.?found|permission|authentication/i.test(e.message)) break;  // no tiene sentido reintentar
+      if (a < max) await sleep(4000 * a);
+    }
+  }
+  S.reopen = () => openManualModal(ctx, 'No se pudo obtener la devolución automática (' + lastErr.message + '). ');
+  if (showHere()) { setThanks('error', 'No se pudo obtener la devolución automática.'); S.reopen(); }
+  else toast('Falló la devolución automática de ' + groupLabel(g) + ': ' + lastErr.message, 'err', 9000);
+  return false;
+}
+
+/* ---------- Modales de resultado ---------- */
+function openResultModal(g, rec, ctx) {
+  const body = `${rec.profile ? `<p class="note">Criterio de evaluación: ${esc(rec.profile)}</p>` : ''}<div class="md">${mdToHtml(rec.text)}</div>
+    <details class="tr"><summary>Ver la transcripción que recibió la IA</summary><pre>${esc(rec.transcript || '')}</pre></details>`;
+  const acts = [
+    { label: '🔊 Leer en voz alta', cls: 'primary', onClick: () => speak(rec.text) },
+    { label: '■ Parar voz', onClick: stopSpeak },
+    { label: '📋 Copiar', onClick: async () => toast((await copyText(rec.text)) ? 'Devolución copiada.' : 'No se pudo copiar.', 'ok') },
+    { label: '⬇ Descargar', onClick: () => download(`devolucion-grupo-${g.number}.md`, rec.text, 'text/markdown') }
+  ];
+  const audio = ctx && ctx.audio;
+  if (audio) acts.push({ label: '🎧 Audio', onClick: () => download(`audio-grupo-${g.number}.webm`, audio) });
+  openModal('Devolución · ' + groupLabel(g), body, acts);
+}
+function openManualModal(ctx, preface) {
+  const { g, prompt } = ctx; const gw = cfg.ai.provider === 'gemweb';
+  const body = gw ? `${preface ? `<p><b>${esc(preface)}</b></p>` : ''}
+    <ol class="steps">
+      <li>Tocá <b>⬇ Descargar todo</b>: baja el video, la presentación y el mensaje (el mensaje también queda copiado). Si Chrome pregunta, permití las descargas múltiples.</li>
+      <li>Tocá <b>Abrir Gemini</b>, adjuntá el <b>video</b> y la <b>presentación</b> con el clip (+) y <b>pegá el mensaje</b>. Enviá.</li>
+      <li>Cuando responda, pegá la respuesta abajo y tocá <b>Mostrar y guardar</b>.</li>
+    </ol>
+    <textarea id="manualPrompt" readonly style="min-height:110px">${esc(prompt)}</textarea>
+    <label class="f mtop"><span class="l">Respuesta de Gemini (pegala acá)</span><textarea id="manualAnswer" placeholder="Pegá la devolución de Gemini…" style="min-height:110px"></textarea></label>` : `${preface ? `<p><b>${esc(preface)}</b></p>` : ''}
+    <ol class="steps">
+      <li>Tocá <b>Copiar mensaje</b> (incluye el rol del evaluador, los criterios y la transcripción).</li>
+      <li>Abrí tu IA (Claude, ChatGPT o Gemini) y <b>adjuntá la presentación</b> (botón <i>Descargar presentación</i>).</li>
+      <li>Pegá el mensaje y enviá. Después pegá la respuesta abajo para mostrarla y guardarla acá.</li>
+    </ol>
+    <textarea id="manualPrompt" readonly style="min-height:150px">${esc(prompt)}</textarea>
+    <label class="f mtop"><span class="l">Respuesta de la IA (pegala acá)</span><textarea id="manualAnswer" placeholder="Pegá la devolución de la IA…" style="min-height:110px"></textarea></label>`;
+  const acts = gw ? [
+    { label: '⬇ Descargar todo (video + presentación + mensaje)', cls: 'primary', onClick: async () => {
+        copyText(prompt);   // sin esperar: no frena las descargas
+        const v = ctx.video || ((await Store.get('rvid-' + ctx.gid)) || {}).blob;
+        if (v) download(`video-grupo-${g.number}.${vidExt(v)}`, v); else toast('No hay video guardado de este grupo (solo audio).', 'warn');
+        await sleep(700); await downloadPresentation(ctx.gid);
+        await sleep(700); download(`mensaje-para-gemini-grupo-${g.number}.txt`, prompt);
+        toast('Listo. El mensaje también está copiado: pegalo en Gemini.', 'ok', 7000);
+      } },
+    { label: 'Abrir Gemini', cls: 'primary', onClick: () => window.open('https://gemini.google.com/app', '_blank') },
+    { label: '📋 Copiar mensaje', onClick: async () => toast((await copyText(prompt)) ? 'Mensaje copiado.' : 'No se pudo copiar.', 'ok') }
+  ] : [
+    { label: '📋 Copiar mensaje', cls: 'primary', onClick: async () => toast((await copyText(prompt)) ? 'Mensaje copiado. Pegalo en tu IA.' : 'No se pudo copiar: seleccioná el texto y copialo.', 'ok') },
+    { label: 'Abrir Claude', onClick: () => window.open('https://claude.ai/new', '_blank') },
+    { label: 'Abrir ChatGPT', onClick: () => window.open('https://chatgpt.com/', '_blank') },
+    { label: 'Abrir Gemini', onClick: () => window.open('https://gemini.google.com/app', '_blank') },
+    { label: '⬇ Descargar presentación', onClick: () => downloadPresentation(ctx.gid) },
+    { label: '⬇ Transcripción', onClick: () => download(`transcripcion-grupo-${g.number}.txt`, ctx.transcript) }
+  ];
+  if (ctx.audio) acts.push({ label: '🎧 Audio', onClick: () => download(`audio-grupo-${g.number}.webm`, ctx.audio) });
+  if (!gw && ['anthropic', 'openai', 'gemini'].includes(cfg.ai.provider) && ctx.runId) acts.unshift({ label: '🔁 Reintentar con la IA', cls: 'primary', onClick: () => { closeModal(); runAI(ctx); } });
+  acts.push({
+    label: '✔ Mostrar y guardar respuesta', cls: 'primary', onClick: () => {
+      const text = $('#manualAnswer').value.trim();
+      if (!text) { toast('Pegá primero la respuesta de la IA.', 'warn'); return; }
+      cfg.results[ctx.gid] = { text, transcript: ctx.transcript, at: Date.now(), profile: profileName() }; save();
+      refreshSelect(); renderResultsSetup();
+      const rec = cfg.results[ctx.gid];
+      S.reopen = () => openResultModal(g, rec, ctx);
+      setThanks('done', 'Devolución lista');
+      S.reopen();
+    }
+  });
+  openModal('Devolución · ' + groupLabel(g), body, acts);
+  setTimeout(() => copyText(prompt), 0); // intento de copia automática (puede ser bloqueado: queda el botón)
+}
+function answerBox() {
+  return `<label class="f mtop"><span class="l">Respuesta de la IA (pegala acá para mostrarla en pantalla y guardarla)</span>
+    <textarea id="manualAnswer" placeholder="Pegá la devolución de la IA…" style="min-height:110px"></textarea></label>`;
+}
+function saveAnswerAction(ctx) {
+  const g = ctx.g;
+  return {
+    label: '✔ Mostrar y guardar respuesta', cls: 'primary', onClick: () => {
+      const text = $('#manualAnswer').value.trim();
+      if (!text) { toast('Pegá primero la respuesta de la IA.', 'warn'); return; }
+      cfg.results[ctx.gid] = { text, transcript: ctx.transcript, at: Date.now(), profile: profileName() }; save();
+      refreshSelect(); renderResultsSetup();
+      const rec = cfg.results[ctx.gid];
+      S.reopen = () => openResultModal(g, rec, ctx);
+      setThanks('done', 'Devolución lista');
+      S.reopen();
+    }
+  };
+}
+// Modo A · al terminar: mensaje de cierre + transcripción para adjuntar a la IA
+function openLiveModal(ctx) {
+  const { g } = ctx, closing = buildClosing(g, ctx.transcript, ctx.used, ctx.qa, ctx.vids, 0);
+  const body = `<ol class="steps">
+      <li>La IA estuvo escuchando en vivo${cfg.ai.announce ? ' y se anunció "Fin de la presentación" por el parlante' : ''}. Si sigue en modo voz, decile (o escribile) <b>"Fin de la presentación"</b>.</li>
+      <li>Tocá <b>Copiar mensaje de cierre</b> y pegalo en el chat de la IA: incluye la <b>transcripción de respaldo</b>. Si la IA no acepta tanto texto, usá <b>Descargar transcripción</b> y adjuntá el archivo.</li>
+      <li>La IA hace la devolución. Pegala abajo para mostrarla en pantalla y guardarla.</li>
+    </ol>
+    <details class="tr" open><summary>Transcripción captada (${ctx.transcript.split('\n').length} líneas)</summary><pre>${esc(ctx.transcript)}</pre></details>
+    ${answerBox()}`;
+  const acts = [
+    { label: '📋 Copiar mensaje de cierre', cls: 'primary', onClick: async () => toast((await copyText(closing)) ? 'Mensaje de cierre copiado. Pegalo en la IA.' : 'No se pudo copiar: descargá la transcripción.', 'ok') },
+    { label: '⬇ Descargar transcripción', onClick: () => download(`transcripcion-grupo-${g.number}.txt`, ctx.transcript) },
+    { label: '📋 Copiar solo la transcripción', onClick: async () => toast((await copyText(ctx.transcript)) ? 'Transcripción copiada.' : 'No se pudo copiar.', 'ok') },
+    { label: '🔊 Repetir "Fin"', onClick: () => sayAsync('Fin de la presentación.') }
+  ];
+  if (ctx.audio) acts.push({ label: '🎧 Audio', onClick: () => download(`audio-grupo-${g.number}.webm`, ctx.audio) });
+  acts.push(saveAnswerAction(ctx));
+  openModal('Cierre con la IA · ' + groupLabel(g), body, acts);
+  setTimeout(() => copyText(closing), 0);   // intento de copia automática (si el navegador lo bloquea, queda el botón)
+}
+// Modo A · antes de empezar: prompt de inicio + presentación para la IA
+function openPrepModal() {
+  const g = curGroup(); if (!g) return;
+  const prompt = buildStartPrompt(g);
+  const body = `<ol class="steps">
+      <li>Abrí tu IA en <b>un chat nuevo</b> (otra pestaña, o un celular al lado del micrófono o del parlante).</li>
+      <li>Tocá <b>Copiar prompt</b> y pegalo. Adjuntá la presentación (<b>Descargar presentación</b>) antes de activar la voz.</li>
+      <li>Activá el modo de voz o escucha. Debería responder "Listo, te escucho." y quedarse callada.</li>
+      <li>Volvé acá y tocá <b>Iniciar presentación</b>. La página anuncia el inicio por parlante y arranca el minutero.</li>
+    </ol>
+    <textarea readonly style="min-height:150px">${esc(prompt)}</textarea>
+    <p class="note mtop">Conviene ensayar una vez con tu IA: algunos modos de voz no leen archivos adjuntos o cortan si hay silencios largos. Por eso la página igual arma la transcripción de respaldo.</p>`;
+  openModal('Preparar la IA · ' + groupLabel(g), body, [
+    { label: '📋 Copiar prompt', cls: 'primary', onClick: async () => toast((await copyText(prompt)) ? 'Prompt copiado. Pegalo en tu IA.' : 'No se pudo copiar: seleccioná el texto.', 'ok') },
+    { label: 'Abrir Claude', onClick: () => window.open('https://claude.ai/new', '_blank') },
+    { label: 'Abrir ChatGPT', onClick: () => window.open('https://chatgpt.com/', '_blank') },
+    { label: 'Abrir Gemini', onClick: () => window.open('https://gemini.google.com/app', '_blank') },
+    { label: '⬇ Descargar presentación', onClick: () => downloadPresentation(g.id) },
+    { label: '🔊 Probar anuncio', onClick: () => sayAsync(`Comienza la presentación del grupo ${g.number}${g.name ? ', ' + g.name : ''}.`) }
+  ]);
+}
+async function downloadPresentation(gid) {
+  const rec = await Store.get('g-' + gid);
+  if (!rec || !rec.files || !rec.files.length) { toast('Este grupo no tiene archivo adjunto.', 'warn'); return; }
+  rec.files.forEach(f => download(f.name, f.file));
+}
+
+/* ---------- Controles de la barra inferior ---------- */
+$('#groupSel').onchange = e => selectGroup(e.target.value);
+$('#btnMain').onclick = e => {
+  e.currentTarget.blur();
+  if (S.state === 'ready') startPresentation();
+  else if (S.state === 'running' && S.phase === 'qawait') startQA();
+  else if (S.state === 'running') {
+    const b = $('#btnMain');
+    if (S.stopArmed) { clearTimeout(S.stopArmed); S.stopArmed = 0; finish('manual'); }
+    else { b.textContent = '¿Terminar ya? Tocá de nuevo'; S.stopArmed = setTimeout(() => { S.stopArmed = 0; render(); }, 3500); }
+  }
+  else if (S.state === 'finished' && !S.capturing) { closeModal(); selectGroup(S.gid); }
+};
+$('#btnSkipQA').onclick = e => {
+  const b = e.currentTarget; b.blur();
+  if (S.pausing) return;
+  if (S.skipArmed) { clearTimeout(S.skipArmed); S.skipArmed = 0; finish('skip'); }
+  else { b.textContent = '¿Saltear? Tocá de nuevo'; S.skipArmed = setTimeout(() => { S.skipArmed = 0; b.textContent = 'Saltear preguntas'; }, 3500); }
+};
+$('#vidBtns').addEventListener('click', e => { const b = e.target.closest('.vb'); if (b) { b.blur(); openVideo(+b.dataset.i); } });
+$('#vClose').onclick = () => closeVideo();
+$('#btnPrev').onclick = e => { e.currentTarget.blur(); go(-1); };
+$('#btnNext').onclick = e => { e.currentTarget.blur(); go(1); };
+$('#slideImg').onclick = () => go(1);
+$('#btnLive').onclick = e => { e.currentTarget.blur(); S.showLive = !S.showLive; render(); };
+$('#btnShowResult').onclick = () => { if (S.reopen) S.reopen(); };
+$('#btnPrep').onclick = e => { e.currentTarget.blur(); openPrepModal(); };
+$('#btnRes').onclick = () => {
+  openModal('Devoluciones guardadas', '<div class="reslist" id="resModal">' + resultsHtml() + '</div>', []);
+  bindResults($('#resModal'));
+};
+$('#btnFs').onclick = e => {
+  e.currentTarget.blur();
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('No se pudo pasar a pantalla completa.', 'warn'));
+};
+$('#btnCfg').onclick = () => {
+  if (S.state === 'running') { toast('Hay una presentación en curso.', 'warn'); return; }
+  showView('setup');
+};
+$('#goStage').onclick = () => showView('stage');
+document.addEventListener('keydown', e => {
+  if ($('#view-stage').hidden || !$('#modalBack').hidden) return;
+  if (S.videoOpen >= 0) { if (e.key === 'Escape') closeVideo(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { go(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(-1); e.preventDefault(); }
+});
+window.addEventListener('beforeunload', e => { if (S.state === 'running') { e.preventDefault(); e.returnValue = ''; } });
+
+function showView(v) {
+  $('#view-setup').hidden = v !== 'setup';
+  $('#view-stage').hidden = v !== 'stage';
+  document.body.style.background = v === 'stage' ? 'var(--bg)' : '';
+  if (v === 'stage') { refreshSelect(); refreshEnvPreview(); render(); }
+  else { renderGroups(); renderResultsSetup(); }
+}
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+(async function init() {
+  await Store.init();
+  applyTheme();
+  bindSetup();
+  renderGroups();
+  renderResultsSetup();
+  refreshEnvPreview();
+  await refreshLogo();
+  refreshSelect();
+  await recoverParts();
+  renderResultsSetup();
+  showView('setup');
+  if (pendingGroups().length) toast('Hay ' + pendingGroups().length + ' grupo(s) sin devolución. Mirá Devoluciones guardadas y tocá "Generar las pendientes".', 'warn', 12000);
+  if (migratedPrompts) toast('Actualicé los prompts para que usen el criterio elegido en Configuración → Criterio de evaluación.', 'ok', 9000);
+  if (!SR) toast('Para la transcripción en vivo usá Google Chrome o Microsoft Edge.', 'warn', 9000);
+})();
+</script>
+</body>
+</html>
